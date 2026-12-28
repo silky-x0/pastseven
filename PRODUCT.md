@@ -58,7 +58,7 @@ A short list that ends. Every Item shows its Score. There is no infinite scroll,
 - Analytics: Cloudflare Web Analytics (cookie-free) or none. Still open.
 - Undecided:
   - The exact Source list per Topic. It will be drafted and then approved.
-  - The AI model and provider. To be chosen during testing.
+  - The AI model and provider. To be chosen during testing. Hard requirement: the provider must not train on or retain prompts sent to it (see `docs/adr/0005-source-terms-rule.md`).
   - The mockup direction. In progress.
 
 ## Evidence on Hand
