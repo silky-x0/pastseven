@@ -273,10 +273,46 @@
   .follow svg { width: 18px; height: 18px; display: none; }
   .follow[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .follow[aria-pressed="true"] svg { display: block; }
-  .digest { margin: 0 var(--pad) 28px; padding-top: 18px; border-top: 1px solid var(--rule); }
-  .digest h2 { display: flex; align-items: baseline; gap: 10px; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 8px; }
-  .digest h2 span { font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
-  .digest p { font-size: 1.125rem; line-height: 1.5; max-width: 62ch; text-wrap: pretty; }
+  .run-digest { border-top: 1px solid color-mix(in oklch, var(--s-ink) 18%, transparent); }
+  .run-digest > h3 { margin: 0; }
+  .run-digest-toggle {
+    display: flex; align-items: center; gap: 8px;
+    width: calc(100% + 16px); min-height: 44px;
+    margin: 0 -8px; padding: 0 8px; border-radius: 10px;
+    font-size: 0.875rem; line-height: 1.25; text-align: left;
+  }
+  .run-digest-label { font-weight: 600; color: var(--s-ink); }
+  .run-digest-meta { font-size: 0.8125rem; font-weight: 400; color: var(--s-muted); font-variant-numeric: tabular-nums; }
+  .run-digest-toggle svg { margin-left: auto; color: var(--s-muted); transition: transform 0.35s var(--ease-out); }
+  .run-digest-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .run-digest-toggle:active { background: color-mix(in oklch, var(--s-ink) 10%, transparent); }
+  .run-digest-collapse {
+    display: grid; grid-template-rows: 0fr; visibility: hidden;
+    transition: grid-template-rows 0.35s var(--ease-out), visibility 0s linear 0.35s;
+  }
+  .run-digest-collapse > div {
+    min-height: 0; overflow: hidden; opacity: 0; filter: blur(4px);
+    transition: opacity 0.35s var(--ease-out), filter 0.35s var(--ease-out);
+  }
+  .run-digest.open .run-digest-collapse {
+    grid-template-rows: 1fr; visibility: visible;
+    transition: grid-template-rows 0.35s var(--ease-out);
+  }
+  .run-digest.open .run-digest-collapse > div { opacity: 1; filter: none; }
+  .run-digest-body {
+    padding: 2px 0 16px;
+    font-size: 1.125rem; line-height: 1.5; max-width: 62ch; text-wrap: pretty;
+    color: var(--text);
+  }
+  .feed-items {
+    border-top: 1px solid color-mix(in oklch, var(--s-ink) 18%, transparent);
+    padding-top: 12px;
+  }
+  .run-empty-note {
+    border-top: 1px solid color-mix(in oklch, var(--s-ink) 18%, transparent);
+    padding: 12px 0 16px;
+    max-width: none;
+  }
   .list { padding: 0 var(--pad); }
   .list .item { padding-top: 16px; border-top: 1px solid var(--rule); }
 
@@ -525,6 +561,8 @@
     .top-link:hover { color: var(--text); background: color-mix(in oklch, var(--text) 6%, transparent); }
     .chip:hover { border-color: var(--muted); }
     .filter-toggle:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
+    .run-digest-toggle:hover { background: color-mix(in oklch, var(--s-ink) 6%, transparent); }
+    .run-digest-toggle:hover .run-digest-label { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
     .yday-btn:hover .label { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
     .timeline .yday:not(.open) .yday-btn:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
   }
@@ -550,22 +588,48 @@
   var NOW = '10:12', LAST = '06:40', DATE_LONG = 'Monday 28 December', DATE_SHORT = 'Mon 28 Dec';
 
   var TOPICS = [
-    { id: 'tech', name: 'Technology & Science',
-      digest: 'Four chipmakers signed one standard for stacking memory on processors, and a volunteer-run browser engine passed 90% of web compatibility tests.' },
-    { id: 'biz', name: 'Business & Finance',
-      digest: 'The central bank held rates for a fourth meeting and pointed to a first cut in spring. Fund fees fell to a record low as index funds kept growing.' },
-    { id: 'pol', name: 'Politics & Policy',
-      digest: 'A bill requiring labels on AI-generated political ads cleared committee 14-7 and now goes to a floor vote.' },
-    { id: 'world', name: 'World / Geopolitics',
-      digest: 'Talks to end the fighting restarted after a two-week break, and aid can move through one northern crossing again. Separately, the trade bloc voted to admit two new members, ending a decade of negotiation.' },
-    { id: 'legal', name: 'Legal, Crime & Civic',
-      digest: 'The city council approved a $40M plan to replace lead water pipes in about 12,000 homes by 2030.' },
-    { id: 'health', name: 'Health & Environment',
-      digest: 'A weekly blood pressure pill matched daily drugs in a year-long trial, and heat warnings went out across three southern states.' },
+    { id: 'technology', name: 'Technology',
+      digests: {
+        t08: 'Hardware dominated the morning Run: four chipmakers adopted a shared memory-stacking packaging spec aimed at lowering costs for smaller designers, and a major foundry confirmed pilot production of a lower-power interconnect for server chips.'
+      } },
+    { id: 'science', name: 'Science',
+      digests: {
+        t00: 'An observatory detected faint water-vapor absorption lines in the atmosphere of a nearby rocky exoplanet across three transits.'
+      } },
+    { id: 'business-finance', name: 'Business & Finance',
+      digests: {
+        t08: 'The central bank held rates steady for a fourth meeting and signaled a first cut could come in spring as inflation cools faster than expected.',
+        y16: 'Average mutual fund fees fell for the tenth straight year to a record low, driven by continued growth in low-cost index products.'
+      } },
+    { id: 'politics-policy', name: 'Politics & Policy',
+      digests: {
+        t00: 'A Senate committee voted 14-7 to advance a bill requiring labels on AI-generated political ads, sending it to a floor vote with a 90-day compliance window for platforms.'
+      } },
+    { id: 'world-geopolitics', name: 'World / Geopolitics',
+      digests: {
+        t08: 'Ceasefire talks resumed after a two-week pause, with both sides agreeing to open one northern crossing for aid convoys.',
+        y16: 'A regional trade bloc approved two new members after a decade of talks, bringing its combined market to 400 million people.'
+      } },
+    { id: 'legal-civic', name: 'Legal, Crime & Civic',
+      digests: {
+        t00: 'The city council approved a $40M plan, funded mostly by a federal grant, to replace lead water pipes in about 12,000 homes by 2030.'
+      } },
+    { id: 'health', name: 'Health',
+      digests: {
+        t08: 'A year-long late-stage trial across 6,000 adults found a weekly pill lowered blood pressure as well as daily drugs, putting it in line for regulatory review next year.'
+      } },
+    { id: 'environment', name: 'Environment',
+      digests: {
+        y16: 'Heatwave warnings went out across three southern states, with temperatures forecast to stay above 40\u00b0C through the weekend.'
+      } },
     { id: 'sports', name: 'Sports',
-      digest: 'A 19-year-old midfielder\u2019s move set a new league record transfer fee.' },
-    { id: 'culture', name: 'Culture, Entertainment & Lifestyle',
-      digest: 'Three streaming services are raising ad-free prices by one to three dollars a month from February.' }
+      digests: {
+        t00: 'A 19-year-old midfielder agreed to a move setting a new league record transfer fee, beating the previous mark by about a fifth.'
+      } },
+    { id: 'culture-lifestyle', name: 'Culture, Entertainment & Lifestyle',
+      digests: {
+        t00: 'Three streaming services announced ad-free plan price increases of one to three dollars a month starting in February.'
+      } }
   ];
   var TOPIC = {}; TOPICS.forEach(function (t, i) { t.i = i; TOPIC[t.id] = t; });
 
@@ -578,30 +642,34 @@
   var RUN_ORDER = ['t08', 't00', 'y16'];
 
   var ITEMS = [
-    [1, 'tech', 9.4, 'Chipmakers agree on a shared standard for stacking memory on processors', 'chipwire.example', 't08',
+    [1, 'technology', 9.4, 'Chipmakers agree on a shared standard for stacking memory on processors', 'chipwire.example', 't08',
       'Four large manufacturers signed on to one packaging spec, which could cut costs for smaller chip designers within two years.'],
-    [2, 'biz', 8.7, 'Central bank holds rates, signals first cut could come in spring', 'ledgerdaily.example', 't08',
+    [2, 'business-finance', 8.7, 'Central bank holds rates, signals first cut could come in spring', 'ledgerdaily.example', 't08',
       'Policymakers kept rates unchanged for a fourth meeting and said inflation is cooling faster than expected.'],
-    [3, 'pol', 8.1, 'Senate committee advances bill requiring labels on AI-generated political ads', 'capitolnotes.example', 't00',
+    [3, 'politics-policy', 8.1, 'Senate committee advances bill requiring labels on AI-generated political ads', 'capitolnotes.example', 't00',
       'The bill passed committee 14-7 and now heads to a floor vote; platforms would have 90 days to comply.'],
-    [4, 'world', 9.1, 'Ceasefire talks resume after two-week pause; aid convoys allowed through northern crossing', 'worlddesk.example', 't08',
+    [4, 'world-geopolitics', 9.1, 'Ceasefire talks resume after two-week pause; aid convoys allowed through northern crossing', 'worlddesk.example', 't08',
       'Negotiators met for the first time since the pause, and both sides agreed to open one crossing for aid.'],
-    [5, 'legal', 7.4, 'City council approves $40M plan to replace lead water pipes by 2030', 'civicwire.example', 't00',
+    [5, 'legal-civic', 7.4, 'City council approves $40M plan to replace lead water pipes by 2030', 'civicwire.example', 't00',
       'The plan covers about 12,000 homes and is funded mostly by a federal grant.'],
     [6, 'health', 8.9, 'Late-stage trial finds weekly pill lowers blood pressure as well as daily drugs', 'healthbeat.example', 't08',
       'The trial followed 6,000 adults for a year; regulators could review the drug next year.'],
     [7, 'sports', 7.8, 'Record transfer fee agreed for 19-year-old midfielder', 'matchday.example', 't00',
       'The fee beats the previous league record by about a fifth; the move completes next month.'],
-    [8, 'culture', 7.2, 'Streaming services begin raising prices for ad-free plans again', 'screenlog.example', 't00',
+    [8, 'culture-lifestyle', 7.2, 'Streaming services begin raising prices for ad-free plans again', 'screenlog.example', 't00',
       'Three services announced increases of one to three dollars a month starting in February.'],
-    [9, 'tech', 7.6, 'Open-source browser engine passes 90% of web compatibility tests', 'chipwire.example', 't00',
+    [9, 'technology', 7.6, 'Open-source browser engine passes 90% of web compatibility tests', 'chipwire.example', 't00',
       'The volunteer-run project hit the milestone after four years; a public beta is planned.'],
-    [10, 'biz', 7.1, 'Mutual fund fees fall to a record low as index funds grow', 'ledgerdaily.example', 'y16',
+    [10, 'business-finance', 7.1, 'Mutual fund fees fall to a record low as index funds grow', 'ledgerdaily.example', 'y16',
       'Average fees dropped for the tenth straight year, driven by low-cost index products.'],
-    [11, 'health', 7.3, 'Heatwave warnings issued across three southern states', 'healthbeat.example', 'y16',
+    [11, 'environment', 7.3, 'Heatwave warnings issued across three southern states', 'climatewire.example', 'y16',
       'Temperatures are forecast to stay above 40\u00b0C through the weekend.'],
-    [12, 'world', 8.3, 'Trade bloc approves new members after decade of talks', 'worlddesk.example', 'y16',
-      'Two countries will join next year, giving the bloc a combined market of 400 million people.']
+    [12, 'world-geopolitics', 8.3, 'Trade bloc approves new members after decade of talks', 'worlddesk.example', 'y16',
+      'Two countries will join next year, giving the bloc a combined market of 400 million people.'],
+    [13, 'science', 8.2, 'Observatory detects water vapor in atmosphere of nearby rocky exoplanet', 'astronotes.example', 't00',
+      'Spectroscopy across three transits showed faint absorption lines; follow-up runs will check surface pressure and cloud cover.'],
+    [14, 'technology', 8.5, 'Foundry starts pilot run of lower-power optical interconnect for servers', 'chipwire.example', 't08',
+      'Early test boards cut rack-to-rack power draw by about a fifth, with volume shipments targeted for late next year.']
   ].map(function (r) {
     return { id: r[0], topic: r[1], score: r[2], title: r[3], src: r[4], run: r[5], sum: r[6] };
   });
@@ -612,7 +680,11 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   var saved = store.get('p7.saved', []).filter(function (id) { return ITEM[id]; });
-  var followed = store.get('p7.followed', TOPICS.map(function (t) { return t.id; })).filter(function (id) { return TOPIC[id]; });
+  var rawFollowed = store.get('p7.followed', null);
+  var validFollowed = Array.isArray(rawFollowed) ? rawFollowed.filter(function (id) { return TOPIC[id]; }) : [];
+  var followed = (!Array.isArray(rawFollowed) || (rawFollowed.length && !validFollowed.length))
+    ? TOPICS.map(function (t) { return t.id; })
+    : validFollowed;
   var ydayOpen = false;
   var topicsOpen = false;
   var phoneMQ = matchMedia('(max-width: 699px)');
@@ -681,7 +753,11 @@
     head += '<p class="band-data"><strong>' + first + '</strong><span>' + run.ago + '</span></p></div>';
     var body;
     if (!list.length) {
-      body = '<p class="band-note" style="padding-bottom:16px">No Items from your Followed Topics in this Run.</p>';
+      if (o.feed) {
+        body = '<p class="band-note run-empty-note">No new Items for this Topic in this Run, so there is no Digest.</p>';
+      } else {
+        body = '<p class="band-note" style="padding-bottom:16px">No Items from your Followed Topics in this Run.</p>';
+      }
     } else if (o.group) {
       body = '<div class="band-groups">' + TOPICS.filter(function (t) { return list.some(function (it) { return it.topic === t.id; }); }).map(function (t) {
         var mine = list.filter(function (it) { return it.topic === t.id; }).sort(byTopicThenScore);
@@ -690,7 +766,22 @@
           '<ul>' + mine.map(function (it) { return itemHTML(it, { seen: run.seen }); }).join('') + '</ul></div>';
       }).join('') + '</div>';
     } else {
-      body = '<ul>' + list.slice().sort(function (a, b) { return b.score - a.score; })
+      var digestHTML = '';
+      if (o.feed && o.digest) {
+        var dOpen = !!o.digestOpen;
+        var panelId = 'digest-' + run.id;
+        digestHTML = '<div class="run-digest' + (dOpen ? ' open' : '') + '">' +
+          '<h' + (L + 1) + '><button class="run-digest-toggle" type="button" data-digest-toggle aria-expanded="' + dOpen + '" aria-controls="' + panelId + '">' +
+            '<span class="run-digest-label">Digest</span>' +
+            '<span class="run-digest-meta">' + plural(list.length, 'Item') + '</span>' +
+            icon('down', 18) +
+          '</button></h' + (L + 1) + '>' +
+          '<div class="run-digest-collapse" id="' + panelId + '"><div>' +
+            '<p class="run-digest-body">' + esc(o.digest) + '</p>' +
+          '</div></div>' +
+        '</div>';
+      }
+      body = digestHTML + '<ul' + (o.feed ? ' class="feed-items"' : '') + '>' + list.slice().sort(function (a, b) { return b.score - a.score; })
         .map(function (it) { return itemHTML(it, { seen: run.seen }); }).join('') + '</ul>';
     }
     return '<section class="' + cls + '">' + head + body + '</section>';
@@ -698,7 +789,7 @@
 
   function homeBandsHTML() {
     if (!followed.length) {
-      return '<div class="empty"><h2>No Followed Topics</h2><p>Every Topic is switched off, so there is nothing to show. Turn a Topic back on above, or follow all eight.</p>' +
+      return '<div class="empty"><h2>No Followed Topics</h2><p>Every Topic is switched off, so there is nothing to show. Turn a Topic back on above, or follow all ten.</p>' +
         '<button class="btn" type="button" data-follow-all>Follow all Topics</button></div>';
     }
     var a = itemsIn('t08', followed), b = itemsIn('t00', followed), y = itemsIn('y16', followed);
@@ -762,16 +853,19 @@
   function topicHTML(t) {
     var all = ITEMS.filter(function (it) { return it.topic === t.id; });
     var on = followed.indexOf(t.id) > -1;
+    var openedFirst = false;
     var runs = RUN_ORDER.map(function (r) {
       var list = all.filter(function (it) { return it.run === r; });
-      return list.length ? bandHTML(RUNS[r], list, { feed: true, small: true }) : '';
+      var digest = list.length >= 2 && t.digests ? t.digests[r] : '';
+      var digestOpen = false;
+      if (digest && !openedFirst) { digestOpen = true; openedFirst = true; }
+      return bandHTML(RUNS[r], list, { feed: true, small: true, digest: digest, digestOpen: digestOpen });
     }).join('');
     return '<div class="sub-view"><div class="sub-top"><a class="back" href="#/">' + icon('back', 22) + 'Today</a></div>' +
       '<div class="page-head"><h1 tabindex="-1">' + esc(t.name) + '</h1>' +
         '<div class="page-row"><p>' + plural(all.length, 'Item') + ' scoring 7.0 or more, last 30 days</p>' +
         '<button class="follow" type="button" data-follow="' + t.id + '" aria-pressed="' + on + '">' + icon('check', 18) + 'Follow</button></div>' +
       '</div>' +
-      '<section class="digest"><h2>Digest <span>' + DATE_SHORT + '</span></h2><p>' + esc(t.digest) + '</p></section>' +
       runs +
       '<p class="end">' + icon('end', 20) + '<span><strong>That\u2019s every Item scoring 7.0 or more for ' + esc(t.name) +
         ' in the last 30 days.</strong> Nothing older, nothing below 7.0.</span></p></div>';
@@ -794,7 +888,7 @@
 
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
-    var m = h.match(/^\/topic\/(\w+)$/);
+    var m = h.match(/^\/topic\/([\w-]+)$/);
     if (m && TOPIC[m[1]]) return { name: 'topic', topic: TOPIC[m[1]] };
     if (h === '/saved') return { name: 'saved' };
     return { name: 'home' };
@@ -863,6 +957,11 @@
     } else if (b.dataset.follow) {
       toggleFollow(b.dataset.follow);
       b.setAttribute('aria-pressed', followed.indexOf(b.dataset.follow) > -1);
+    } else if (b.hasAttribute('data-digest-toggle')) {
+      var dOpen = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', !dOpen);
+      var dEl = b.closest('.run-digest');
+      if (dEl) dEl.classList.toggle('open', !dOpen);
     } else if (b.hasAttribute('data-yday')) {
       ydayOpen = !ydayOpen;
       b.setAttribute('aria-expanded', ydayOpen);

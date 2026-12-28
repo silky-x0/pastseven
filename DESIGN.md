@@ -301,10 +301,10 @@ The mockup derives secondary tints and dividers dynamically via `color-mix(in ok
 
 - **Waiting Run surface:** `color-mix(in oklch, var(--s-bg) 55%, var(--bg))`
 - **Waiting Run dashed boundary:** `45%` of `--s-ink` mixed with `transparent` (bottom border `<1024px`); `38%` (left border `>=1024px`)
-- **Topic group top divider:** `18%` of `--s-ink` mixed with `transparent`
+- **Topic group & Feed section dividers:** `18%` of `--s-ink` mixed with `transparent` (top borders on Topic groups, per-Run Digest disclosures, Topic Feed Item lists, and empty-Run notes)
 - **Sibling Item divider:** `10%` of `--s-ink` mixed with `transparent`
 - **Collapsed Yesterday column surface (`>=1024px`):** `color-mix(in oklch, var(--bg) 96%, var(--text))`
-- **Hover washes (`@media (hover: hover)`):** `10%` of `--s-ink` on Save and Theme toggles; `6%` of `--text` on desktop header nav links; `5%` of `--text` on phone Topic disclosure and collapsed Yesterday button
+- **Hover washes (`@media (hover: hover)`):** `10%` of `--s-ink` on Save and Theme toggles; `6%` of `--s-ink` on per-Run Digest disclosure; `6%` of `--text` on desktop header nav links; `5%` of `--text` on phone Topic disclosure and collapsed Yesterday button
 
 ### Verified WCAG 2.2 AA Contrast
 
@@ -350,8 +350,8 @@ Past Seven requires WCAG 2.2 AA across every theme and sky tint (at least `4.5:1
 - **Page Title — Topic Feed / Saved** (`700`, `1.875rem`, line-height `1.12`, letter-spacing `-0.025em`, `text-wrap: balance`): Primary heading on sub-views.
 - **Score** (`700` new / `500` seen, `1.5rem` default & wide desktop, `1.375rem` desktop `1024–1279px`, `1.1875rem` compact desktop with Yesterday open; line-height `1.05`; letter-spacing `-0.02em`; `tabular-nums`): Always sits in the fixed left gutter of every Item row so Scores scan in a vertical column.
 - **Small Heading / Empty State / Yesterday Label** (`650`, `1.25rem`, letter-spacing `-0.015em`): Collapsed Yesterday row (`<1024px`), empty-state headings; Yesterday label steps down to `1rem` rotated vertically (`1.0625rem` expanded) on `>=1024px`.
-- **Digest Heading** (`650`, `1.125rem`, letter-spacing `-0.01em`): Paired inline with its regular-weight `0.8125rem` date label.
-- **Digest Body** (`400`, `1.125rem`, line-height `1.5`, max-width `62ch`, `text-wrap: pretty`): Comfortable editorial measure on Topic Feed views.
+- **Digest Disclosure Label** (`600`, `0.875rem`, `--s-ink`): Full-width disclosure header inside each Run band in a Topic Feed that published at least 2 new Items for that Topic, paired inline with its regular-weight `0.8125rem` `--s-muted` tabular Item count (e.g. `2 Items`).
+- **Digest Body** (`400`, `1.125rem`, line-height `1.5`, max-width `62ch`, `text-wrap: pretty`): Comfortable editorial measure inside each Run's Digest panel on Topic Feed views.
 - **Brand Mark** (`700`, `1.0625rem`, letter-spacing `-0.01em`): "Past Seven" wordmark in the persistent header.
 - **Item Headline** (`600` new / `500` seen, `1rem` default & wide desktop, `0.9375rem` desktop `1024–1279px`; line-height `1.3`; letter-spacing `-0.005em`; `text-wrap: pretty`): External link to the original Source.
 - **Body / Base** (`400`, `1rem`, line-height `1.45`): Global document baseline.
@@ -377,7 +377,7 @@ Past Seven centres its app shell on `--outer` with no outer drop shadow or borde
 | Breakpoint | Shell Max-Width | Side Gutter | Navigation | Today View Structure |
 | --- | --- | --- | --- | --- |
 | Small phone `<=370px` | `430px` | `16px` | Fixed bottom bar (`60px` + safe area) | Single-column vertical bands, collapsible Topics line |
-| Phone `<700px` | `430px` | `20px` | Fixed bottom bar (`60px` + safe area) | Vertical bands newest first (`16:00` waiting → `08:00` new → `"You were here"` → `00:00` seen → collapsed `Yesterday` → end state); collapsible `"N of 8 Topics · Edit"` disclosure; shell reserves `72px + env(safe-area-inset-bottom)` bottom padding |
+| Phone `<700px` | `430px` | `20px` | Fixed bottom bar (`60px` + safe area) | Vertical bands newest first (`16:00` waiting → `08:00` new → `"You were here"` → `00:00` seen → collapsed `Yesterday` → end state); collapsible `"N of 10 Topics · Edit"` disclosure; shell reserves `72px + env(safe-area-inset-bottom)` bottom padding |
 | Tablet `700px–1023px` | `960px` | `28px` | Fixed bottom bar (up to `960px` wide) | Vertical Run bands with full Followed Topics chips visible; Topic groups sit in a 2-column grid (`28px` column gap), and any Topic with >1 Item spans full width with its Items arranged 2-across (second Item drops top border and matches `2px` top padding). Topic Feed and Saved views held to `720px` max-width |
 | Desktop `>=1024px` | `1600px` | `28px` | Header links (`Today`, `Saved`), bottom bar hidden | Horizontal day left to right across 5 grid tracks: `52px` (collapsed Yesterday) · `minmax(0, 1.15fr)` (`00:00`) · `48px` (vertical `"You were here"`) · `minmax(0, 1.15fr)` (`08:00`) · `minmax(200px, 0.56fr)` (waiting `16:00`). Column padding `18px`. When Yesterday opens: `minmax(244px, 0.88fr)` · `minmax(0, 1fr)` · `44px` · `minmax(0, 1fr)` · `minmax(152px, 0.48fr)`. Day-strip segments and labels share the exact same grid column template as the Run columns below. Topic Feed and Saved remain held to `720px` max-width |
 | Compact desktop `1024px–1199px` | `1600px` | `28px` | Header links | Column padding tightens to `14px`; when Yesterday opens, Run-time markers reduce (`2.25rem`, Yesterday `1.875rem`), Scores reduce (`1.1875rem`), and all Item rows reposition Save top-right (`right: -10px`, `40px` headline right-padding) |
@@ -389,7 +389,7 @@ In desktop mode when Yesterday is expanded, the open Yesterday column alone alwa
 
 - **Micro gaps:** `2px` (tab icon-to-label, Topic-link chevron, Item initial top pad), `4px` (meta vertical wrap, header nav gap), `6px` (chip icon gap, header strip-to-label, phone filter padding).
 - **Control gaps:** `8px` (chip grid gap, desktop Item column gap), `10px` (phone/tablet Item column gap, header gaps, meta horizontal wrap, end-state icon gap), `12px` (today-row gap, Item sibling top padding, Yesterday rail gap, `"You were here"` line gap).
-- **Section rhythm:** `14px` (Item bottom padding, compact desktop column pad), `16px` (strip top margin, compact phone gutter, vertical `"You were here"` mobile padding, desktop bottom shell pad), `18px` (Today heading top pad, small Run top pad, Digest top pad, desktop column pad), `20px` (standard phone gutter, desktop band top pad, page-head bottom pad), `22px` (mobile band top pad, filter top pad, end-state top pad, wide desktop column pad), `24px` (desktop end-state bottom pad), `28px` (tablet/desktop gutter, Digest bottom margin, mobile end-state bottom pad), `32px` (empty-state bottom pad).
+- **Section rhythm:** `14px` (Item bottom padding, compact desktop column pad), `16px` (strip top margin, compact phone gutter, vertical `"You were here"` mobile padding, desktop bottom shell pad, Digest body bottom pad, empty-Run note bottom pad), `18px` (Today heading top pad, small Run top pad, desktop column pad), `20px` (standard phone gutter, desktop band top pad, page-head bottom pad), `22px` (mobile band top pad, filter top pad, end-state top pad, wide desktop column pad), `24px` (desktop end-state bottom pad), `28px` (tablet/desktop gutter, mobile end-state bottom pad), `32px` (empty-state bottom pad).
 - **Interactive targets:** `44px` minimum height/width on every control (Theme toggle, Save toggle, chips, Follow pill, Topic heading link, Back link, phone disclosure row, desktop nav links, primary button, and inline Saved Topic links via `margin-block: -14px`). Bottom bar tabs have `60px` min-height; phone/tablet Yesterday button has `64px` min-height.
 
 ### Day-Strip Alignment & Progress
@@ -402,7 +402,7 @@ In desktop mode when Yesterday is expanded, the open Yesterday column alone alwa
 
 - **Single easing curve:** `cubic-bezier(0.16, 1, 0.3, 1)` (fast crisp exit, soft settle).
 - **Durations:**
-  - `0.35s`: phone Followed Topics disclosure row height/opacity/blur (`4px` blur → sharp), disclosure chevron rotation, and Save icon press feedback (`scale(0.86)` on `:active`).
+  - `0.35s`: phone Followed Topics disclosure row height/opacity/blur (`4px` blur → sharp), per-Run Digest disclosure row height/opacity/blur (`4px` blur → sharp), disclosure chevron rotation, and Save icon press feedback (`scale(0.86)` on `:active`).
   - `0.45s`: Yesterday chevron rotation.
   - `0.5s`: Yesterday accordion grid-rows collapse/expand, opacity, and blur (`6px` blur → sharp).
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` immediately sets `transition: none !important`, `animation: none !important`, and `scroll-behavior: auto !important` on all elements and pseudo-elements. No view transitions or parallax exist.
@@ -463,13 +463,14 @@ Single clean top row (`56px` min-height mobile/tablet, `60px` with bottom `--rul
 - Hour labels sit `6px` below in `0.75rem` `--muted` tabular numerals.
 
 ### Followed Topics Chips & Phone Disclosure
-- **Desktop & tablet (`>=700px`):** `Followed Topics` heading (`0.875rem`, `600`) paired with right-aligned `N of 8` count, followed directly by wrapping `44px`-tall pill chips (`8px` gap).
-- **Phone (`<700px`):** Heading is visually hidden (`clip-path: inset(50%)`), replaced by a full-width `44px` disclosure button displaying **`N of 8 Topics · Edit`** (changing to **`Done`** when expanded) with a right-aligned rotating chevron (`aria-expanded`, `aria-controls`). Opening reveals the chip row via smooth `grid-template-rows` expansion with opacity and `4px` blur settle.
+Past Seven has **10 fixed Topics**, shown in this canonical order: **Technology**, **Science**, **Business & Finance**, **Politics & Policy**, **World / Geopolitics**, **Legal, Crime & Civic**, **Health**, **Environment**, **Sports**, **Culture, Entertainment & Lifestyle**.
+- **Desktop & tablet (`>=700px`):** `Followed Topics` heading (`0.875rem`, `600`) paired with right-aligned `N of 10` count, followed directly by wrapping `44px`-tall pill chips (`8px` gap). All 10 chips wrap cleanly in the available width (tablet `820px` and desktop `>=1024px`).
+- **Phone (`<700px`):** Heading is visually hidden (`clip-path: inset(50%)`), replaced by a full-width `44px` disclosure button displaying **`N of 10 Topics · Edit`** (changing to **`Done`** when expanded) with a right-aligned rotating chevron (`aria-expanded`, `aria-controls`). Opening reveals all 10 wrapping pill chips via smooth `grid-template-rows` expansion with opacity and `4px` blur settle.
 - **Chip states:**
   - *Unselected:* transparent fill, `1px solid var(--rule)`, `--muted` text, checkmark hidden.
   - *Selected (`aria-pressed="true"`):* `--text` fill, `--bg` text, `--text` border, `500` weight, `16px` checkmark visible.
   - *Hover:* border shifts to `--muted`.
-  - *Reset chip (`Show all`):* appears first only when fewer than all 8 Topics are followed; `--text` ink, `600` weight. Clicking restores all 8 and returns focus to the phone disclosure button (if collapsed) or first chip.
+  - *Reset chip (`Show all`):* appears first only when fewer than all 10 Topics are followed; `--text` ink, `600` weight. Clicking restores all 10 and returns focus to the phone disclosure button (if collapsed) or first chip.
 
 ### Run Band / Column
 - **States:**
@@ -479,7 +480,7 @@ Single clean top row (`56px` min-height mobile/tablet, `60px` with bottom `--rul
 - **Empty Run:** If all Followed Topics have zero Items in an arrived Run, renders `No Items from your Followed Topics in this Run.` in `--s-muted` (`0.9375rem`).
 - **Compact variant (`is-small`):** Reduces Run-time numeral to `2.25rem` (`2.125rem` / `1.875rem` inside open desktop Yesterday) for Yesterday and Topic Feed views.
 - **Heading & screen-reader pattern:** `<time datetime="...">HH:MM</time><span class="vh"> Run, today</span>` (or `yesterday`).
-- **Grouping:** On the Today view, arrived Items group under Topic heading links ordered by canonical Topic index, then Score descending. Inside Topic Feed views, the status line reads `Run, today` / `Run, yesterday` and Items list flat sorted by Score descending.
+- **Grouping:** On the Today view, arrived Items group under Topic heading links ordered by canonical Topic index, then Score descending. Today never displays Digests. Inside Topic Feed views, the status line reads `Run, today` / `Run, yesterday`; each Run opens with its per-Run Digest (only when the Run published at least 2 new Items for that Topic) followed by its flat Item list sorted by Score descending. Runs with 1 new Item show no Digest, and Runs with 0 new Items show an empty-Run note with no Digest.
 
 ### Topic Heading Link
 - Rendered as an inline-flex link (`44px` min-height, `0.875rem`, `600`, `--s-ink`) sitting directly under each group's `18%` sky-ink top hairline.
@@ -504,11 +505,15 @@ Single clean top row (`56px` min-height mobile/tablet, `60px` with bottom `--rul
 - **Desktop (`>=1024px`):** Far-left vertical rail (`52px` wide, `56px` wide at `>=1280px`) tinted with `4%` ink mix and right `--rule` border. Text rotates vertically with chevron on top; expanding smoothly pivots it into a horizontal header above the compact `is-small` Yesterday Run column (`minmax(244px, 0.88fr)` or `minmax(292px, 0.9fr)` wide desktop).
 - Uses `aria-expanded` and `aria-controls` pointing at the collapsible region.
 
-### Topic Feed View
+### Topic Feed View & Per-Run Digest
 - Centered sub-view capped at `720px` max-width on tablet and desktop.
 - **Header:** `Today` back link (`44px` tall, `22px` left chevron, `--muted`), Topic `<h1>` (`1.875rem`), row containing `N Items scoring 7.0 or more, last 30 days` and the `Follow` pill toggle (`44px` tall, `aria-pressed`, inverted `--text`/`--bg` with checkmark when followed).
-- **Digest block:** Top `--rule` border, `Digest` heading paired with date (`Mon 28 Dec`), followed by the daily overview copy in `1.125rem`, `line-height: 1.5`, `max-width: 62ch`.
-- **Feed body:** Compact (`is-small`) sky-tinted Run bands ordered newest first, Items sorted by Score descending.
+- **Feed body:** Compact (`is-small`) sky-tinted Run bands ordered newest first. Each Run band opens with that Run's **Digest** (covering only the Items that Run published for this Topic), followed by a `18%` sky-ink top hairline and that Run's Items sorted by Score descending.
+- **Per-Run Digest placement rule:** Digests appear **only** inside a single Topic's Feed view, **never** in the cross-Topic Today view. Each Run writes one Digest per Topic only when it published at least 2 new Items for that Topic (1 Item would repeat that Item's summary); past Digests are never overwritten and drop out with Items at 30 days.
+- **Per-Run Digest states:**
+  - *Expanded (default on the newest Run that has a Digest):* `aria-expanded="true"`, `18px` chevron rotated `180deg`, prose visible beneath the `Digest` label in `1.125rem`, `line-height: 1.5`, `max-width: 62ch`, `var(--text)` (contrast `>=13.15:1` light, `>=13.44:1` dark across all sky tints).
+  - *Collapsed (default on older Runs that have a Digest):* `aria-expanded="false"`, chevron pointing down, full-width `44px` `<button>` inside `<h3>` with `aria-controls="digest-<runId>"`, keyboard operable (`Enter` / `Space`), visible `:focus-visible` ring (`2px solid var(--focus)`), subtle `6%` `--s-ink` hover wash and label underline. Displays `Digest` (`0.875rem`, `600`, `--s-ink`) plus tabular Item count (`0.8125rem`, `--s-muted`). Expands/collapses via `0.35s` `grid-template-rows`, opacity, and `4px` blur settle (`prefers-reduced-motion` disables transitions).
+  - *Absent (Run published 0 or 1 new Item for this Topic):* no Digest block or disclosure button is rendered. With 1 new Item, the Item renders directly beneath the Run header. With 0 new Items, the Run band displays a quiet muted note (`No new Items for this Topic in this Run, so there is no Digest.`) beneath a `18%` sky-ink hairline.
 - **End state:** Explicit stop icon and closing message: **`That’s every Item scoring 7.0 or more for <Topic> in the last 30 days.`** `Nothing older, nothing below 7.0.`
 
 ### Saved View & Empty States
@@ -545,6 +550,7 @@ Single clean top row (`56px` min-height mobile/tablet, `60px` with bottom `--rul
 - **Do** compute Run progress percentages, relative ages, and formatted Run hours from live timestamps once the open local-time decision is resolved.
 
 ### Don't:
+- **Don't** show Digests on the cross-Topic Today view, combine Items from multiple Runs into one Digest, or render a Digest (or empty disclosure) for a Run with fewer than 2 new Items for that Topic.
 - **Don't** show full original Source text inside Past Seven; show only headline, short summary, Score, Source domain, and outbound link.
 - **Don't** add infinite scroll, pagination loaders, or auto-advancing recommendation carousels.
 - **Don't** assign hue/colour to individual Topics, Scores, or urgency badges; sky colour means Run time only.

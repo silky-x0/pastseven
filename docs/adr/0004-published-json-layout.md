@@ -6,7 +6,7 @@ An Item is exported through an allowlist of fields, and nothing else is publishe
 
 All times are stored as UTC ISO 8601 timestamps. Runs fire at fixed UTC times: 00:00, 08:00 and 16:00 at launch, and the cadence can be changed. The app shows times in the Reader's local time zone, and "Today" means the Reader's local day.
 
-Every Run writes a new Digest for each Topic it published new Items for. A Digest covers only the Items its Run published for that Topic, so Digests never overlap; a Topic with no new Items in a Run gets no Digest for that Run. Past Digests are never overwritten: each Run's Digest is stored under its Run time and published in `topics/<id>.json`, so a Reader can read the Digest of any past Run within the 30-day window. Digests drop out at the same 30-day cutoff as Items.
+Every Run writes a new Digest for a Topic only when it published at least 2 new Items for that Topic. A Digest covers only the Items its Run published for that Topic, so Digests never overlap; a Topic with 0 or 1 new Item in a Run gets no Digest for that Run, since a 1-Item Digest only repeats that Item's summary. Past Digests are never overwritten: each Run's Digest is stored under its Run time and published in `topics/<id>.json`, so a Reader can read the Digest of any past Run within the 30-day window. Digests drop out at the same 30-day cutoff as Items.
 
 ## Considered Options
 
