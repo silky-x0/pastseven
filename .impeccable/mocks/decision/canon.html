@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<title>Past Seven</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e6e7ea, #26292e);
+  --bg: light-dark(#ffffff, #111316);
+  --surface: light-dark(#f2f3f5, #1c1f24);
+  --hover: light-dark(#f6f7f8, #171a1e);
+  --press: light-dark(#eceef1, #1f2329);
+  --text: light-dark(#121417, #edeff2);
+  --text-2: light-dark(#575d67, #a3a9b3);
+  --line: light-dark(#e3e5e9, #2a2e35);
+  --accent: light-dark(#1a5bc4, #7aaeff);
+  --on-accent: light-dark(#ffffff, #0b1220);
+  --pill-bg: light-dark(#e8effb, #1d2b45);
+  --pill-text: light-dark(#164ea8, #a9c9ff);
+  --sel: light-dark(#cfe0fb, #2b4573);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+::selection { background: var(--sel); color: var(--text); }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+svg { display: block; flex: none; }
+
+.device {
+  width: 390px;
+  height: min(844px, calc(100dvh - 48px));
+  background: var(--bg);
+  border-radius: 44px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.35), 0 4px 14px -6px rgb(0 0 0 / 0.18);
+}
+@media (max-width: 440px) {
+  body { display: block; }
+  .device { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+}
+
+/* Header */
+.app-header { background: var(--bg); border-bottom: 1px solid var(--line); flex: none; }
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(22px, env(safe-area-inset-top)) 8px 6px 16px;
+}
+.wordmark { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.run { margin: 3px 0 0; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.tools { display: flex; align-items: center; gap: 2px; }
+.sample {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.icon-btn {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 0; background: none; border-radius: 12px;
+  color: var(--text-2);
+}
+@media (hover: hover) { .icon-btn:hover { background: var(--hover); color: var(--text); } }
+.icon-btn:active { background: var(--press); }
+
+.tabs {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 4px;
+  scroll-padding: 0 24px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs.fade-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.tab {
+  flex: none;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.tab[aria-selected="true"] { color: var(--text); }
+@media (hover: hover) { .tab:hover { color: var(--text); } }
+.tab:focus-visible { outline-offset: -4px; }
+.indicator {
+  position: absolute;
+  left: 0; bottom: 0;
+  height: 3px;
+  width: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  pointer-events: none;
+}
+.indicator.animate { transition: transform 320ms var(--ease), width 320ms var(--ease); }
+
+/* Main */
+main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+main:focus-visible { outline-offset: -2px; border-radius: 0; }
+.page-head { padding: 22px 16px 14px; }
+.page-head h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.page-head p { margin: 6px 0 0; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.digest { margin: 2px 16px 10px; padding: 16px; border-radius: 14px; background: var(--surface); }
+.digest h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.digest p { margin: 0; font-size: 15px; line-height: 1.47; }
+.digest .from { margin-top: 10px; font-size: 13px; color: var(--text-2); }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.item { position: relative; }
+.item + .item::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
+.item-link { display: block; padding: 14px 16px 16px; color: inherit; text-decoration: none; }
+@media (hover: hover) { .item-link:hover { background: var(--hover); } }
+.item-link:active { background: var(--press); }
+.item-link:focus-visible { outline-offset: -2px; border-radius: 4px; }
+.meta {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 22px; padding-right: 40px;
+  font-size: 13px; color: var(--text-2);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.meta .src { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.meta .age { flex: none; }
+.meta svg { margin-left: -4px; }
+.score {
+  flex: none;
+  font-size: 13px; font-weight: 650; line-height: 20px;
+  padding: 0 8px; border-radius: 999px;
+  background: var(--pill-bg); color: var(--pill-text);
+  font-variant-numeric: tabular-nums;
+}
+.headline { margin: 6px 0 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; }
+.summary {
+  margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--text-2);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.topic-name { margin: 8px 0 0; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.save {
+  position: absolute; top: 3px; right: 4px;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 0; background: none; border-radius: 12px;
+  color: var(--text-2);
+}
+@media (hover: hover) { .save:hover { color: var(--text); background: var(--press); } }
+.save[aria-pressed="true"] { color: var(--accent); }
+.save[aria-pressed="true"] path { fill: currentColor; }
+
+.end { margin-top: 8px; padding: 32px 24px 40px; border-top: 1px solid var(--line); text-align: center; }
+.end svg { margin: 0 auto 10px; color: var(--accent); }
+.end .done { margin: 0; font-size: 17px; font-weight: 600; }
+.end .next { margin: 4px 0 0; font-size: 15px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.empty { padding: 48px 32px; text-align: center; }
+.empty svg { margin: 0 auto 14px; color: var(--text-2); }
+.empty h3 { margin: 0; font-size: 19px; font-weight: 600; }
+.empty p { margin: 8px auto 0; max-width: 30ch; color: var(--text-2); line-height: 1.45; }
+.btn {
+  margin-top: 22px; min-height: 44px; padding: 0 20px;
+  border: 0; border-radius: 12px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 15px; font-weight: 600;
+}
+@media (hover: hover) { .btn:hover { filter: brightness(1.08); } }
+.saved-note { margin: 0; padding: 20px 16px 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-2); text-align: center; }
+
+/* Bottom bar */
+.tabbar {
+  flex: none; display: flex;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0 24px max(14px, env(safe-area-inset-bottom));
+}
+@media (max-width: 440px) { .tabbar { padding-bottom: env(safe-area-inset-bottom); } }
+.navbtn {
+  flex: 1; min-height: 56px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 0; background: none;
+  font-size: 12px; font-weight: 500; color: var(--text-2);
+}
+.navbtn[aria-current="page"] { color: var(--accent); }
+.navbtn[aria-current="page"] .fill-when-current path { fill: currentColor; }
+.navbtn:focus-visible { outline-offset: -4px; }
+.nav-icon { position: relative; }
+.badge {
+  position: absolute; top: -5px; left: 15px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--accent); color: var(--on-accent);
+  font-size: 11px; font-weight: 650; line-height: 18px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="device">
+  <header class="app-header">
+    <div class="top">
+      <div>
+        <h1 class="wordmark">Past Seven</h1>
+        <p class="run">Updated 08:00 · next 16:00</p>
+      </div>
+      <div class="tools">
+        <span class="sample">Sample data</span>
+        <button class="icon-btn" id="theme" type="button"></button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Topics"></div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button class="navbtn" type="button" data-view="feed" aria-current="page">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg>
+      Feed
+    </button>
+    <button class="navbtn" type="button" data-view="saved" id="saved-nav" aria-label="Saved">
+      <span class="nav-icon">
+        <svg class="fill-when-current" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.75h10c.69 0 1.25.56 1.25 1.25v15.25L12 16l-6.25 4.25V5c0-.69.56-1.25 1.25-1.25z"/></svg>
+        <span class="badge" id="badge" hidden></span>
+      </span>
+      Saved
+    </button>
+  </nav>
+  <div class="vh" aria-live="polite" id="live"></div>
+</div>
+
+<script>
+const TOPICS = [
+  { id: "tech", short: "Tech", name: "Technology & Science",
+    digest: "Four chipmakers agreed on one spec for stacking memory on processors, which could cut costs for smaller designers within two years. A volunteer-run browser engine also passed 90% of web compatibility tests and plans a public beta." },
+  { id: "business", short: "Business", name: "Business & Finance",
+    digest: "The central bank held rates for a fourth meeting and said a first cut could come in spring. Mutual fund fees fell for the tenth year running as low-cost index funds grow." },
+  { id: "politics", short: "Politics", name: "Politics & Policy",
+    digest: "A Senate committee voted 14-7 to advance a bill requiring labels on AI-generated political ads. It now heads to a floor vote, and platforms would have 90 days to comply." },
+  { id: "world", short: "World", name: "World / Geopolitics",
+    digest: "Talks to end the fighting restarted after a two-week break, and aid can move through one northern crossing again. Separately, the trade bloc voted to admit two new members, ending a decade of negotiation." },
+  { id: "legal", short: "Legal & Civic", name: "Legal, Crime & Civic",
+    digest: "The city council approved a $40M plan to replace lead water pipes in about 12,000 homes by 2030, paid for mostly by a federal grant." },
+  { id: "health", short: "Health", name: "Health & Environment",
+    digest: "A year-long trial of 6,000 adults found a weekly pill lowers blood pressure as well as daily drugs. Heatwave warnings are out across three southern states, with temperatures above 40°C through the weekend." },
+  { id: "sports", short: "Sports", name: "Sports",
+    digest: "A 19-year-old midfielder's move set a league transfer record, beating the previous fee by about a fifth. The deal completes next month." },
+  { id: "culture", short: "Culture", name: "Culture, Entertainment & Lifestyle",
+    digest: "Three streaming services are raising ad-free prices by one to three dollars a month from February." },
+];
+
+const ITEMS = [
+  { id: "i1", topic: "tech", score: 9.4, source: "chipwire.example", age: 2,
+    title: "Chipmakers agree on a shared standard for stacking memory on processors",
+    summary: "Four large manufacturers signed on to one packaging spec, which could cut costs for smaller chip designers within two years." },
+  { id: "i2", topic: "business", score: 8.7, source: "ledgerdaily.example", age: 1,
+    title: "Central bank holds rates, signals first cut could come in spring",
+    summary: "Policymakers kept rates unchanged for a fourth meeting and said inflation is cooling faster than expected." },
+  { id: "i3", topic: "politics", score: 8.1, source: "capitolnotes.example", age: 5,
+    title: "Senate committee advances bill requiring labels on AI-generated political ads",
+    summary: "The bill passed committee 14-7 and now heads to a floor vote; platforms would have 90 days to comply." },
+  { id: "i4", topic: "world", score: 9.1, source: "worlddesk.example", age: 1,
+    title: "Ceasefire talks resume after two-week pause; aid convoys allowed through northern crossing",
+    summary: "Negotiators met for the first time since the pause, and both sides agreed to open one crossing for aid." },
+  { id: "i5", topic: "legal", score: 7.4, source: "civicwire.example", age: 7,
+    title: "City council approves $40M plan to replace lead water pipes by 2030",
+    summary: "The plan covers about 12,000 homes and is funded mostly by a federal grant." },
+  { id: "i6", topic: "health", score: 8.9, source: "healthbeat.example", age: 1,
+    title: "Late-stage trial finds weekly pill lowers blood pressure as well as daily drugs",
+    summary: "The trial followed 6,000 adults for a year; regulators could review the drug next year." },
+  { id: "i7", topic: "sports", score: 7.8, source: "matchday.example", age: 6,
+    title: "Record transfer fee agreed for 19-year-old midfielder",
+    summary: "The fee beats the previous league record by about a fifth; the move completes next month." },
+  { id: "i8", topic: "culture", score: 7.2, source: "screenlog.example", age: 9,
+    title: "Streaming services begin raising prices for ad-free plans again",
+    summary: "Three services announced increases of one to three dollars a month starting in February." },
+  { id: "i9", topic: "tech", score: 7.6, source: "chipwire.example", age: 10,
+    title: "Open-source browser engine passes 90% of web compatibility tests",
+    summary: "The volunteer-run project hit the milestone after four years; a public beta is planned." },
+  { id: "i10", topic: "business", score: 7.1, source: "ledgerdaily.example", age: 14,
+    title: "Mutual fund fees fall to a record low as index funds grow",
+    summary: "Average fees dropped for the tenth straight year, driven by low-cost index products." },
+  { id: "i11", topic: "health", score: 7.3, source: "healthbeat.example", age: 15,
+    title: "Heatwave warnings issued across three southern states",
+    summary: "Temperatures are forecast to stay above 40°C through the weekend." },
+  { id: "i12", topic: "world", score: 8.3, source: "worlddesk.example", age: 16,
+    title: "Trade bloc approves new members after decade of talks",
+    summary: "Two countries will join next year, giving the bloc a combined market of 400 million people." },
+];
+
+const THRESHOLD = 7.0;
+const NEXT_RUN = "16:00";
+const KEY = "pastseven-canon-saved";
+
+console.assert(ITEMS.every(i => i.score >= THRESHOLD), "an Item is below the Threshold");
+console.assert(ITEMS.every(i => TOPICS.some(t => t.id === i.topic)), "an Item has an unknown Topic");
+
+const topicById = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+const ICON = {
+  bookmark: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.75h10c.69 0 1.25.56 1.25 1.25v15.25L12 16l-6.25 4.25V5c0-.69.56-1.25 1.25-1.25z"/></svg>',
+  out: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg>',
+  check: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M8.25 12.25l2.5 2.5 5-5.25"/></svg>',
+  emptyMark: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.75h10c.69 0 1.25.56 1.25 1.25v15.25L12 16l-6.25 4.25V5c0-.69.56-1.25 1.25-1.25z"/></svg>',
+  moon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A7.75 7.75 0 0 1 9.8 4.5a7.75 7.75 0 1 0 9.7 9.7z"/></svg>',
+  sun: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.46 5.46l1.41 1.41M17.13 17.13l1.41 1.41M5.46 18.54l1.41-1.41M17.13 6.87l1.41-1.41"/></svg>',
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function loadSaved() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return Array.isArray(v) ? v.filter(id => ITEMS.some(i => i.id === id)) : [];
+  } catch { return []; }
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {}
+}
+
+let saved = loadSaved();
+const state = { view: "feed", topic: "all" };
+
+const $tabs = document.getElementById("tabs");
+const $main = document.getElementById("main");
+const $badge = document.getElementById("badge");
+const $live = document.getElementById("live");
+const $theme = document.getElementById("theme");
+const $indicator = document.createElement("span");
+$indicator.className = "indicator";
+$indicator.setAttribute("aria-hidden", "true");
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const scrollBehavior = () => (reduceMotion.matches ? "auto" : "smooth");
+
+function renderTabs() {
+  const all = [{ id: "all", short: "All" }, ...TOPICS];
+  $tabs.innerHTML = all.map(t => {
+    const sel = t.id === state.topic;
+    return `<button class="tab" type="button" role="tab" id="tab-${t.id}" data-topic="${t.id}" aria-controls="main" aria-selected="${sel}" tabindex="${sel ? 0 : -1}"${t.name && t.name !== t.short ? ` title="${esc(t.name)}"` : ""}>${esc(t.short)}</button>`;
+  }).join("");
+  $tabs.appendChild($indicator);
+}
+
+function placeIndicator() {
+  const t = $tabs.querySelector('[aria-selected="true"]');
+  if (!t) return;
+  $indicator.style.width = `${t.offsetWidth - 24}px`;
+  $indicator.style.transform = `translateX(${t.offsetLeft + 12}px)`;
+}
+
+function updateFade() {
+  const atEnd = $tabs.scrollLeft + $tabs.clientWidth >= $tabs.scrollWidth - 2;
+  $tabs.classList.toggle("fade-end", !atEnd);
+}
+
+function itemRow(item, showTopic) {
+  const isSaved = saved.includes(item.id);
+  return `<li class="item">
+    <a class="item-link" href="https://${item.source}/${slug(item.title)}" target="_blank" rel="noopener noreferrer">
+      <div class="meta">
+        <span class="score"><span class="vh">Score </span>${item.score.toFixed(1)}</span>
+        <span class="src">${esc(item.source)}</span>
+        <span class="age" aria-hidden="true">·</span>
+        <span class="age">${item.age}h ago</span>
+        ${ICON.out}
+      </div>
+      <h3 class="headline">${esc(item.title)}</h3>
+      <p class="summary">${esc(item.summary)}</p>
+      ${showTopic ? `<p class="topic-name">${esc(topicById[item.topic].name)}</p>` : ""}
+      <span class="vh">(opens the Source in a new tab)</span>
+    </a>
+    <button class="save" type="button" data-id="${item.id}" aria-pressed="${isSaved}" aria-label="Save: ${esc(item.title)}">${ICON.bookmark}</button>
+  </li>`;
+}
+
+const endState = `<div class="end">${ICON.check}<p class="done">You're caught up.</p><p class="next">Next Run at ${NEXT_RUN}.</p></div>`;
+
+function feedHTML() {
+  if (state.topic === "all") {
+    const items = [...ITEMS].sort((a, b) => b.score - a.score || a.age - b.age);
+    return `<div class="page-head"><h2>All Topics</h2>
+        <p>${plural(items.length, "Item")} scoring ${THRESHOLD.toFixed(1)}+ · highest Score first</p></div>
+      <ul class="list">${items.map(i => itemRow(i, true)).join("")}</ul>${endState}`;
+  }
+  const topic = topicById[state.topic];
+  const items = ITEMS.filter(i => i.topic === topic.id).sort((a, b) => a.age - b.age);
+  return `<div class="page-head"><h2>${esc(topic.name)}</h2>
+      <p>${plural(items.length, "Item")} · newest first</p></div>
+    <section class="digest" aria-labelledby="digest-h">
+      <h3 id="digest-h">Today's Digest</h3>
+      <p>${esc(topic.digest)}</p>
+      <p class="from">Made from ${plural(items.length, "Item")}</p>
+    </section>
+    <ul class="list">${items.map(i => itemRow(i, false)).join("")}</ul>${endState}`;
+}
+
+function savedHTML() {
+  const head = `<div class="page-head"><h2>Saved</h2><p>${saved.length ? `${plural(saved.length, "Saved Item")} · on this device only` : "On this device only"}</p></div>`;
+  if (!saved.length) {
+    return `${head}<div class="empty">${ICON.emptyMark}<h3>No Saved Items yet</h3>
+      <p>Tap the bookmark on any Item to keep it here. Saved Items stay on this device, with no account.</p>
+      <button class="btn" type="button" data-go="feed">Go to Feed</button></div>`;
+  }
+  const items = saved.map(id => ITEMS.find(i => i.id === id));
+  return `${head}<ul class="list">${items.map(i => itemRow(i, true)).join("")}</ul>
+    <p class="saved-note">Most recently saved first.</p>`;
+}
+
+function renderMain() {
+  $main.innerHTML = state.view === "saved" ? savedHTML() : feedHTML();
+  if (state.view === "feed") {
+    $main.setAttribute("role", "tabpanel");
+    $main.setAttribute("aria-labelledby", `tab-${state.topic}`);
+  } else {
+    $main.removeAttribute("role");
+    $main.removeAttribute("aria-labelledby");
+  }
+}
+
+function renderBadge() {
+  $badge.hidden = saved.length === 0;
+  $badge.textContent = saved.length;
+  document.getElementById("saved-nav").setAttribute("aria-label", saved.length ? `Saved, ${plural(saved.length, "Item")}` : "Saved");
+}
+
+function announce(msg) {
+  $live.textContent = "";
+  requestAnimationFrame(() => { $live.textContent = msg; });
+}
+
+function selectTopic(id, focusTab) {
+  if (id === state.topic) return;
+  state.topic = id;
+  $tabs.querySelectorAll(".tab").forEach(t => {
+    const sel = t.dataset.topic === id;
+    t.setAttribute("aria-selected", sel);
+    t.tabIndex = sel ? 0 : -1;
+  });
+  const tab = document.getElementById(`tab-${id}`);
+  if (focusTab) tab.focus();
+  tab.scrollIntoView({ block: "nearest", inline: "nearest", behavior: scrollBehavior() });
+  placeIndicator();
+  renderMain();
+  $main.scrollTop = 0;
+}
+
+function setView(view) {
+  if (view === state.view) return;
+  state.view = view;
+  document.querySelectorAll(".navbtn").forEach(b => {
+    if (b.dataset.view === view) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  $tabs.hidden = view === "saved";
+  renderMain();
+  $main.scrollTop = 0;
+  if (view === "feed") placeIndicator();
+}
+
+$tabs.addEventListener("click", e => {
+  const t = e.target.closest(".tab");
+  if (t) selectTopic(t.dataset.topic, false);
+});
+$tabs.addEventListener("keydown", e => {
+  const tabs = [...$tabs.querySelectorAll(".tab")];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const t = tabs[(next + tabs.length) % tabs.length];
+  selectTopic(t.dataset.topic, true);
+});
+$tabs.addEventListener("scroll", updateFade, { passive: true });
+
+$main.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) {
+    setView("feed");
+    document.querySelector('.navbtn[data-view="feed"]').focus();
+    return;
+  }
+  const btn = e.target.closest(".save");
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const on = !saved.includes(id);
+  saved = on ? [id, ...saved] : saved.filter(x => x !== id);
+  persist();
+  renderBadge();
+  announce(on ? "Saved" : "Removed from Saved");
+  if (state.view === "saved") {
+    const buttons = [...$main.querySelectorAll(".save")];
+    const idx = buttons.indexOf(btn);
+    renderMain();
+    const rest = [...$main.querySelectorAll(".save")];
+    (rest[Math.min(idx, rest.length - 1)] || $main.querySelector("[data-go]")).focus();
+  } else {
+    btn.setAttribute("aria-pressed", on);
+  }
+});
+
+document.querySelectorAll(".navbtn").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+const effectiveTheme = () => document.documentElement.dataset.theme || (darkMq.matches ? "dark" : "light");
+function syncTheme() {
+  const dark = effectiveTheme() === "dark";
+  $theme.innerHTML = dark ? ICON.sun : ICON.moon;
+  $theme.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector(".app-header")).backgroundColor;
+}
+$theme.addEventListener("click", () => {
+  document.documentElement.dataset.theme = effectiveTheme() === "dark" ? "light" : "dark";
+  syncTheme();
+});
+darkMq.addEventListener("change", syncTheme);
+
+window.addEventListener("storage", e => {
+  if (e.key !== KEY) return;
+  saved = loadSaved();
+  renderBadge();
+  renderMain();
+});
+window.addEventListener("resize", () => { placeIndicator(); updateFade(); });
+
+renderTabs();
+renderMain();
+renderBadge();
+syncTheme();
+placeIndicator();
+updateFade();
+requestAnimationFrame(() => $indicator.classList.add("animate"));
+</script>
+</body>
+</html>

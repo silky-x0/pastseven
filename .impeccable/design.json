@@ -1,0 +1,712 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T15:11:33+05:30",
+  "title": "Design System: Past Seven",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Warm Paper Ground",
+        "canonical": "oklch(0.985 0.006 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 80)",
+          "oklch(0.27 0.005 80)",
+          "oklch(0.39 0.006 80)",
+          "oklch(0.51 0.006 80)",
+          "oklch(0.63 0.006 80)",
+          "oklch(0.75 0.005 80)",
+          "oklch(0.86 0.004 80)",
+          "oklch(0.95 0.003 80)"
+        ]
+      },
+      "outer": {
+        "role": "neutral",
+        "displayName": "Outer Backdrop",
+        "canonical": "oklch(0.94 0.008 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 80)",
+          "oklch(0.27 0.007 80)",
+          "oklch(0.39 0.008 80)",
+          "oklch(0.51 0.008 80)",
+          "oklch(0.63 0.008 80)",
+          "oklch(0.75 0.006 80)",
+          "oklch(0.86 0.005 80)",
+          "oklch(0.95 0.004 80)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "oklch(0.24 0.02 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 265)",
+          "oklch(0.27 0.017 265)",
+          "oklch(0.39 0.019 265)",
+          "oklch(0.51 0.02 265)",
+          "oklch(0.63 0.019 265)",
+          "oklch(0.75 0.016 265)",
+          "oklch(0.86 0.013 265)",
+          "oklch(0.95 0.009 265)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(0.45 0.02 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 265)",
+          "oklch(0.27 0.017 265)",
+          "oklch(0.39 0.019 265)",
+          "oklch(0.51 0.02 265)",
+          "oklch(0.63 0.019 265)",
+          "oklch(0.75 0.016 265)",
+          "oklch(0.86 0.013 265)",
+          "oklch(0.95 0.009 265)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule (Light)",
+        "canonical": "oklch(0.24 0.02 265 / 0.14)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 265)",
+          "oklch(0.27 0.017 265)",
+          "oklch(0.39 0.019 265)",
+          "oklch(0.51 0.02 265)",
+          "oklch(0.63 0.019 265)",
+          "oklch(0.75 0.016 265)",
+          "oklch(0.86 0.013 265)",
+          "oklch(0.95 0.009 265)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus Blue (Light)",
+        "canonical": "oklch(0.5 0.2 262)",
+        "tonalRamp": [
+          "oklch(0.15 0.129 262)",
+          "oklch(0.27 0.168 262)",
+          "oklch(0.39 0.192 262)",
+          "oklch(0.51 0.2 262)",
+          "oklch(0.63 0.189 262)",
+          "oklch(0.75 0.162 262)",
+          "oklch(0.86 0.125 262)",
+          "oklch(0.95 0.09 262)"
+        ]
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Slate Night Ground",
+        "canonical": "oklch(0.17 0.012 270)",
+        "tonalRamp": [
+          "oklch(0.15 0.008 270)",
+          "oklch(0.27 0.01 270)",
+          "oklch(0.39 0.012 270)",
+          "oklch(0.51 0.012 270)",
+          "oklch(0.63 0.011 270)",
+          "oklch(0.75 0.01 270)",
+          "oklch(0.86 0.008 270)",
+          "oklch(0.95 0.005 270)"
+        ]
+      },
+      "dark-outer": {
+        "role": "neutral",
+        "displayName": "Outer Backdrop (Dark)",
+        "canonical": "oklch(0.12 0.01 270)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 270)",
+          "oklch(0.27 0.008 270)",
+          "oklch(0.39 0.01 270)",
+          "oklch(0.51 0.01 270)",
+          "oklch(0.63 0.009 270)",
+          "oklch(0.75 0.008 270)",
+          "oklch(0.86 0.006 270)",
+          "oklch(0.95 0.005 270)"
+        ]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Primary Ink (Dark)",
+        "canonical": "oklch(0.95 0.008 270)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 270)",
+          "oklch(0.27 0.007 270)",
+          "oklch(0.39 0.008 270)",
+          "oklch(0.51 0.008 270)",
+          "oklch(0.63 0.008 270)",
+          "oklch(0.75 0.006 270)",
+          "oklch(0.86 0.005 270)",
+          "oklch(0.95 0.004 270)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink (Dark)",
+        "canonical": "oklch(0.76 0.015 270)",
+        "tonalRamp": [
+          "oklch(0.15 0.01 270)",
+          "oklch(0.27 0.013 270)",
+          "oklch(0.39 0.014 270)",
+          "oklch(0.51 0.015 270)",
+          "oklch(0.63 0.014 270)",
+          "oklch(0.75 0.012 270)",
+          "oklch(0.86 0.009 270)",
+          "oklch(0.95 0.007 270)"
+        ]
+      },
+      "dark-rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule (Dark)",
+        "canonical": "oklch(0.95 0.008 270 / 0.14)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 270)",
+          "oklch(0.27 0.007 270)",
+          "oklch(0.39 0.008 270)",
+          "oklch(0.51 0.008 270)",
+          "oklch(0.63 0.008 270)",
+          "oklch(0.75 0.006 270)",
+          "oklch(0.86 0.005 270)",
+          "oklch(0.95 0.004 270)"
+        ]
+      },
+      "dark-focus": {
+        "role": "primary",
+        "displayName": "Focus Blue (Dark)",
+        "canonical": "oklch(0.78 0.13 262)",
+        "tonalRamp": [
+          "oklch(0.15 0.084 262)",
+          "oklch(0.27 0.109 262)",
+          "oklch(0.39 0.125 262)",
+          "oklch(0.51 0.13 262)",
+          "oklch(0.63 0.123 262)",
+          "oklch(0.75 0.105 262)",
+          "oklch(0.86 0.081 262)",
+          "oklch(0.95 0.059 262)"
+        ]
+      },
+      "sky-night-bg": {
+        "role": "primary",
+        "displayName": "Night Sky Tint (00:00)",
+        "canonical": "oklch(0.925 0.03 278)",
+        "tonalRamp": [
+          "oklch(0.15 0.019 278)",
+          "oklch(0.27 0.025 278)",
+          "oklch(0.39 0.029 278)",
+          "oklch(0.51 0.03 278)",
+          "oklch(0.63 0.028 278)",
+          "oklch(0.75 0.024 278)",
+          "oklch(0.86 0.019 278)",
+          "oklch(0.95 0.014 278)"
+        ]
+      },
+      "sky-night-ink": {
+        "role": "primary",
+        "displayName": "Night Sky Ink",
+        "canonical": "oklch(0.40 0.12 278)",
+        "tonalRamp": [
+          "oklch(0.15 0.077 278)",
+          "oklch(0.27 0.101 278)",
+          "oklch(0.39 0.115 278)",
+          "oklch(0.51 0.12 278)",
+          "oklch(0.63 0.114 278)",
+          "oklch(0.75 0.097 278)",
+          "oklch(0.86 0.075 278)",
+          "oklch(0.95 0.054 278)"
+        ]
+      },
+      "sky-night-muted": {
+        "role": "primary",
+        "displayName": "Night Sky Muted",
+        "canonical": "oklch(0.44 0.04 278)",
+        "tonalRamp": [
+          "oklch(0.15 0.026 278)",
+          "oklch(0.27 0.034 278)",
+          "oklch(0.39 0.038 278)",
+          "oklch(0.51 0.04 278)",
+          "oklch(0.63 0.038 278)",
+          "oklch(0.75 0.032 278)",
+          "oklch(0.86 0.025 278)",
+          "oklch(0.95 0.018 278)"
+        ]
+      },
+      "sky-morn-bg": {
+        "role": "secondary",
+        "displayName": "Morning Sky Tint (08:00)",
+        "canonical": "oklch(0.955 0.045 92)",
+        "tonalRamp": [
+          "oklch(0.15 0.029 92)",
+          "oklch(0.27 0.038 92)",
+          "oklch(0.39 0.043 92)",
+          "oklch(0.51 0.045 92)",
+          "oklch(0.63 0.043 92)",
+          "oklch(0.75 0.036 92)",
+          "oklch(0.86 0.028 92)",
+          "oklch(0.95 0.02 92)"
+        ]
+      },
+      "sky-morn-ink": {
+        "role": "secondary",
+        "displayName": "Morning Sky Ink",
+        "canonical": "oklch(0.45 0.09 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.058 70)",
+          "oklch(0.27 0.075 70)",
+          "oklch(0.39 0.087 70)",
+          "oklch(0.51 0.09 70)",
+          "oklch(0.63 0.085 70)",
+          "oklch(0.75 0.073 70)",
+          "oklch(0.86 0.056 70)",
+          "oklch(0.95 0.041 70)"
+        ]
+      },
+      "sky-morn-muted": {
+        "role": "secondary",
+        "displayName": "Morning Sky Muted",
+        "canonical": "oklch(0.45 0.04 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.026 80)",
+          "oklch(0.27 0.034 80)",
+          "oklch(0.39 0.038 80)",
+          "oklch(0.51 0.04 80)",
+          "oklch(0.63 0.038 80)",
+          "oklch(0.75 0.032 80)",
+          "oklch(0.86 0.025 80)",
+          "oklch(0.95 0.018 80)"
+        ]
+      },
+      "sky-dusk-bg": {
+        "role": "tertiary",
+        "displayName": "Dusk Sky Tint (16:00)",
+        "canonical": "oklch(0.935 0.035 28)",
+        "tonalRamp": [
+          "oklch(0.15 0.023 28)",
+          "oklch(0.27 0.029 28)",
+          "oklch(0.39 0.034 28)",
+          "oklch(0.51 0.035 28)",
+          "oklch(0.63 0.033 28)",
+          "oklch(0.75 0.028 28)",
+          "oklch(0.86 0.022 28)",
+          "oklch(0.95 0.016 28)"
+        ]
+      },
+      "sky-dusk-ink": {
+        "role": "tertiary",
+        "displayName": "Dusk Sky Ink",
+        "canonical": "oklch(0.46 0.13 32)",
+        "tonalRamp": [
+          "oklch(0.15 0.084 32)",
+          "oklch(0.27 0.109 32)",
+          "oklch(0.39 0.125 32)",
+          "oklch(0.51 0.13 32)",
+          "oklch(0.63 0.123 32)",
+          "oklch(0.75 0.105 32)",
+          "oklch(0.86 0.081 32)",
+          "oklch(0.95 0.059 32)"
+        ]
+      },
+      "sky-dusk-muted": {
+        "role": "tertiary",
+        "displayName": "Dusk Sky Muted",
+        "canonical": "oklch(0.45 0.04 30)",
+        "tonalRamp": [
+          "oklch(0.15 0.026 30)",
+          "oklch(0.27 0.034 30)",
+          "oklch(0.39 0.038 30)",
+          "oklch(0.51 0.04 30)",
+          "oklch(0.63 0.038 30)",
+          "oklch(0.75 0.032 30)",
+          "oklch(0.86 0.025 30)",
+          "oklch(0.95 0.018 30)"
+        ]
+      },
+      "dark-sky-night-bg": {
+        "role": "primary",
+        "displayName": "Night Sky Tint (Dark)",
+        "canonical": "oklch(0.235 0.05 278)",
+        "tonalRamp": [
+          "oklch(0.15 0.032 278)",
+          "oklch(0.27 0.042 278)",
+          "oklch(0.39 0.048 278)",
+          "oklch(0.51 0.05 278)",
+          "oklch(0.63 0.047 278)",
+          "oklch(0.75 0.04 278)",
+          "oklch(0.86 0.031 278)",
+          "oklch(0.95 0.023 278)"
+        ]
+      },
+      "dark-sky-night-ink": {
+        "role": "primary",
+        "displayName": "Night Sky Ink (Dark)",
+        "canonical": "oklch(0.83 0.09 278)",
+        "tonalRamp": [
+          "oklch(0.15 0.058 278)",
+          "oklch(0.27 0.075 278)",
+          "oklch(0.39 0.087 278)",
+          "oklch(0.51 0.09 278)",
+          "oklch(0.63 0.085 278)",
+          "oklch(0.75 0.073 278)",
+          "oklch(0.86 0.056 278)",
+          "oklch(0.95 0.041 278)"
+        ]
+      },
+      "dark-sky-night-muted": {
+        "role": "primary",
+        "displayName": "Night Sky Muted (Dark)",
+        "canonical": "oklch(0.74 0.04 278)",
+        "tonalRamp": [
+          "oklch(0.15 0.026 278)",
+          "oklch(0.27 0.034 278)",
+          "oklch(0.39 0.038 278)",
+          "oklch(0.51 0.04 278)",
+          "oklch(0.63 0.038 278)",
+          "oklch(0.75 0.032 278)",
+          "oklch(0.86 0.025 278)",
+          "oklch(0.95 0.018 278)"
+        ]
+      },
+      "dark-sky-morn-bg": {
+        "role": "secondary",
+        "displayName": "Morning Sky Tint (Dark)",
+        "canonical": "oklch(0.26 0.035 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.023 85)",
+          "oklch(0.27 0.029 85)",
+          "oklch(0.39 0.034 85)",
+          "oklch(0.51 0.035 85)",
+          "oklch(0.63 0.033 85)",
+          "oklch(0.75 0.028 85)",
+          "oklch(0.86 0.022 85)",
+          "oklch(0.95 0.016 85)"
+        ]
+      },
+      "dark-sky-morn-ink": {
+        "role": "secondary",
+        "displayName": "Morning Sky Ink (Dark)",
+        "canonical": "oklch(0.87 0.11 92)",
+        "tonalRamp": [
+          "oklch(0.15 0.071 92)",
+          "oklch(0.27 0.092 92)",
+          "oklch(0.39 0.106 92)",
+          "oklch(0.51 0.11 92)",
+          "oklch(0.63 0.104 92)",
+          "oklch(0.75 0.089 92)",
+          "oklch(0.86 0.069 92)",
+          "oklch(0.95 0.05 92)"
+        ]
+      },
+      "dark-sky-morn-muted": {
+        "role": "secondary",
+        "displayName": "Morning Sky Muted (Dark)",
+        "canonical": "oklch(0.76 0.035 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.023 85)",
+          "oklch(0.27 0.029 85)",
+          "oklch(0.39 0.034 85)",
+          "oklch(0.51 0.035 85)",
+          "oklch(0.63 0.033 85)",
+          "oklch(0.75 0.028 85)",
+          "oklch(0.86 0.022 85)",
+          "oklch(0.95 0.016 85)"
+        ]
+      },
+      "dark-sky-dusk-bg": {
+        "role": "tertiary",
+        "displayName": "Dusk Sky Tint (Dark)",
+        "canonical": "oklch(0.25 0.04 30)",
+        "tonalRamp": [
+          "oklch(0.15 0.026 30)",
+          "oklch(0.27 0.034 30)",
+          "oklch(0.39 0.038 30)",
+          "oklch(0.51 0.04 30)",
+          "oklch(0.63 0.038 30)",
+          "oklch(0.75 0.032 30)",
+          "oklch(0.86 0.025 30)",
+          "oklch(0.95 0.018 30)"
+        ]
+      },
+      "dark-sky-dusk-ink": {
+        "role": "tertiary",
+        "displayName": "Dusk Sky Ink (Dark)",
+        "canonical": "oklch(0.82 0.1 42)",
+        "tonalRamp": [
+          "oklch(0.15 0.065 42)",
+          "oklch(0.27 0.084 42)",
+          "oklch(0.39 0.096 42)",
+          "oklch(0.51 0.1 42)",
+          "oklch(0.63 0.095 42)",
+          "oklch(0.75 0.081 42)",
+          "oklch(0.86 0.063 42)",
+          "oklch(0.95 0.045 42)"
+        ]
+      },
+      "dark-sky-dusk-muted": {
+        "role": "tertiary",
+        "displayName": "Dusk Sky Muted (Dark)",
+        "canonical": "oklch(0.75 0.035 30)",
+        "tonalRamp": [
+          "oklch(0.15 0.023 30)",
+          "oklch(0.27 0.029 30)",
+          "oklch(0.39 0.034 30)",
+          "oklch(0.51 0.035 30)",
+          "oklch(0.63 0.033 30)",
+          "oklch(0.75 0.028 30)",
+          "oklch(0.86 0.022 30)",
+          "oklch(0.95 0.018 30)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "run-time": {
+        "displayName": "Run Time Marker",
+        "purpose": "Large tabular hour marker anchoring each arrived Run band on phones and tablets."
+      },
+      "run-time-waiting": {
+        "displayName": "Waiting Run Time Marker",
+        "purpose": "Ultra-light weight 250 variant signaling a future Run that has not arrived yet."
+      },
+      "run-time-desktop": {
+        "displayName": "Run Time Marker (Desktop)",
+        "purpose": "Desktop column Run-time marker between 1024px and 1279px."
+      },
+      "run-time-wide": {
+        "displayName": "Run Time Marker (Wide Desktop)",
+        "purpose": "Run-time marker at 1280px and wider."
+      },
+      "run-time-small": {
+        "displayName": "Compact Run Time Marker",
+        "purpose": "Reduced Run-time marker used inside Yesterday and Topic Feed views."
+      },
+      "page-title": {
+        "displayName": "Today Page Title",
+        "purpose": "Top-level heading on the Today view."
+      },
+      "sub-page-title": {
+        "displayName": "Sub-View Page Title",
+        "purpose": "Top-level heading on Topic Feed and Saved views."
+      },
+      "score": {
+        "displayName": "Item Score",
+        "purpose": "Always-visible 0–10 importance Score aligned in the left gutter of each Item row."
+      },
+      "heading-sm": {
+        "displayName": "Small Heading",
+        "purpose": "Yesterday row label (<1024px) and empty-state headings."
+      },
+      "digest-body": {
+        "displayName": "Digest Body",
+        "purpose": "Daily written overview of a Topic, capped at 62ch measure."
+      },
+      "brand-mark": {
+        "displayName": "Brand Mark",
+        "purpose": "Past Seven wordmark in the persistent header."
+      },
+      "headline": {
+        "displayName": "Item Headline",
+        "purpose": "Outbound link headline to the original Source."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Global document baseline font assignment."
+      },
+      "note": {
+        "displayName": "Note & Primary Button",
+        "purpose": "Waiting Run note, end-state prose, primary CTA button, and desktop nav links."
+      },
+      "summary": {
+        "displayName": "Item Summary",
+        "purpose": "Concise summary beneath each Item headline."
+      },
+      "control": {
+        "displayName": "Control Label",
+        "purpose": "Followed Topic chips, Follow toggle, Topic heading link, and strong markers."
+      },
+      "meta": {
+        "displayName": "Metadata & Tab Label",
+        "purpose": "Run counts, relative age, Source domain, Saved Run tag, and mobile nav tabs."
+      },
+      "caption": {
+        "displayName": "Small Exact Label",
+        "purpose": "Day-strip hour labels and vertical desktop secondary labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Shared easing curve across disclosures, chevrons, and Save press feedback."
+      },
+      {
+        "name": "duration-disclosure",
+        "value": "0.35s",
+        "purpose": "Phone Followed Topics collapse/expand, blur settle, chevron rotation, and Save icon scale."
+      },
+      {
+        "name": "duration-yday-chevron",
+        "value": "0.45s",
+        "purpose": "Yesterday chevron rotation on toggle."
+      },
+      {
+        "name": "duration-yday-collapse",
+        "value": "0.5s",
+        "purpose": "Yesterday grid-rows collapse, opacity, and 6px blur settle."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Disables all transitions, animations, and smooth scrolling globally."
+      }
+    ],
+    "breakpoints": [
+      { "name": "phone-tight", "value": "max-width: 370px" },
+      { "name": "phone", "value": "max-width: 699px" },
+      { "name": "tablet", "value": "700px–1023px" },
+      { "name": "desktop-compact", "value": "1024px–1199px" },
+      { "name": "desktop", "value": "min-width: 1024px" },
+      { "name": "desktop-wide", "value": "min-width: 1280px" }
+    ],
+    "focus": {
+      "outline": "2px solid var(--focus)",
+      "outlineOffset": "2px",
+      "borderRadius": "4px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Inverted solid CTA used in empty states (Follow all Topics, Back to today).",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Follow all Topics</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--text, oklch(0.24 0.02 265)); color: var(--bg, oklch(0.985 0.006 80)); font: 600 0.9375rem/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; text-decoration: none; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, oklch(0.5 0.2 262)); outline-offset: 2px; border-radius: 4px; }"
+    },
+    {
+      "name": "Followed Topic Chip",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "Pill filter toggle for the eight shared Topics; selected state inverts ink and ground with a checkmark.",
+      "html": "<div class=\"ds-chip-row\"><button class=\"ds-chip\" type=\"button\" aria-pressed=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5.5 12.5 4 4 9-9.5\"/></svg>Technology &amp; Science</button><button class=\"ds-chip\" type=\"button\" aria-pressed=\"false\">Sports</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--rule, oklch(0.24 0.02 265 / 0.14)); background: none; color: var(--muted, oklch(0.45 0.02 265)); font: 400 0.875rem/1.25 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; } .ds-chip svg { display: none; flex: none; } .ds-chip:hover { border-color: var(--muted, oklch(0.45 0.02 265)); } .ds-chip[aria-pressed='true'] { background: var(--text, oklch(0.24 0.02 265)); color: var(--bg, oklch(0.985 0.006 80)); border-color: var(--text, oklch(0.24 0.02 265)); font-weight: 500; } .ds-chip[aria-pressed='true'] svg { display: block; } .ds-chip:focus-visible { outline: 2px solid var(--focus, oklch(0.5 0.2 262)); outline-offset: 2px; border-radius: 4px; }"
+    },
+    {
+      "name": "Save Toggle",
+      "kind": "button",
+      "refersTo": "save-toggle",
+      "description": "44px icon button toggling Saved Item state in device-local storage.",
+      "html": "<div class=\"ds-save-pair\"><button class=\"ds-save\" type=\"button\" aria-pressed=\"false\" aria-label=\"Save item\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z\"/></svg></button><button class=\"ds-save\" type=\"button\" aria-pressed=\"true\" aria-label=\"Remove saved item\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z\"/></svg></button></div>",
+      "css": ".ds-save-pair { display: inline-flex; gap: 8px; } .ds-save { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: oklch(0.45 0.04 80); cursor: pointer; } .ds-save svg { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .ds-save:hover { background: color-mix(in oklch, oklch(0.45 0.09 70) 10%, transparent); } .ds-save:active svg { transform: scale(0.86); } .ds-save[aria-pressed='true'] { color: oklch(0.45 0.09 70); } .ds-save[aria-pressed='true'] svg path { fill: currentColor; } .ds-save:focus-visible { outline: 2px solid var(--focus, oklch(0.5 0.2 262)); outline-offset: 2px; border-radius: 4px; }"
+    },
+    {
+      "name": "Run Band Header & Item Row",
+      "kind": "card",
+      "refersTo": "run-tag-morn",
+      "description": "Signature morning sky Run band containing oversized tabular Run time, small exact status data, Topic heading link, and Item row.",
+      "html": "<section class=\"ds-band\"><div class=\"ds-band-head\"><h2 class=\"ds-band-time\"><time datetime=\"2026-12-28T08:00\">08:00</time></h2><p class=\"ds-band-data\"><strong>4 Items, new</strong><span>2h 12m ago</span></p></div><div class=\"ds-group\"><a class=\"ds-topic-link\" href=\"#\">Technology &amp; Science<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.5 6.5 15 12l-5.5 5.5\"/></svg></a><div class=\"ds-item\"><p class=\"ds-score\">9.4</p><div><a class=\"ds-headline\" href=\"#\" target=\"_blank\" rel=\"noopener\">Sample headline linking out to its original Source</a><p class=\"ds-summary\">Concise summary explaining why this Item passed the Threshold.</p><p class=\"ds-meta\"><span>source.example</span><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 16 16 8M9.5 8H16v6.5\"/></svg></p></div><button class=\"ds-band-save\" type=\"button\" aria-pressed=\"false\" aria-label=\"Save item\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z\"/></svg></button></div></div></section>",
+      "css": ".ds-band { --s-bg: oklch(0.955 0.045 92); --s-ink: oklch(0.45 0.09 70); --s-muted: oklch(0.45 0.04 80); background: var(--s-bg); color: oklch(0.24 0.02 265); padding: 22px 20px 8px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-band-head { display: flex; align-items: flex-end; gap: 14px; padding-bottom: 10px; } .ds-band-time { margin: 0; font-size: 3.5rem; line-height: 0.82; font-weight: 700; letter-spacing: -0.035em; color: var(--s-ink); font-variant-numeric: tabular-nums; } .ds-band-data { margin: 0; display: flex; flex-direction: column; font-size: 0.8125rem; line-height: 1.3; color: var(--s-muted); } .ds-band-data strong { color: oklch(0.24 0.02 265); font-weight: 600; } .ds-group { border-top: 1px solid color-mix(in oklch, var(--s-ink) 18%, transparent); } .ds-topic-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--s-ink); text-decoration: none; } .ds-topic-link:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-item { display: grid; grid-template-columns: 2.6rem 1fr 44px; column-gap: 10px; padding: 2px 0 14px; } .ds-score { margin: 0; font-size: 1.5rem; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; color: var(--s-ink); font-variant-numeric: tabular-nums; } .ds-headline { display: block; font-size: 1rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.005em; color: inherit; text-decoration: none; } .ds-headline:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-summary { margin: 3px 0 0; font-size: 0.875rem; line-height: 1.4; color: var(--s-muted); } .ds-meta { display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 0; font-size: 0.8125rem; color: var(--s-muted); } .ds-band-save { width: 44px; height: 44px; margin-top: -8px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--s-muted); cursor: pointer; } .ds-band-save:hover { background: color-mix(in oklch, var(--s-ink) 10%, transparent); }"
+    },
+    {
+      "name": "Waiting Run Band",
+      "kind": "custom",
+      "refersTo": "run-tag-dusk",
+      "description": "Future Run rendered with a 55% sky tint mix, dashed boundary, and ultra-light weight 250 time marker.",
+      "html": "<section class=\"ds-waiting\"><div class=\"ds-waiting-head\"><h2 class=\"ds-waiting-time\">16:00</h2><p class=\"ds-waiting-data\"><strong>Run, not yet</strong><span>in 5h 48m</span></p></div><p class=\"ds-waiting-note\">Nothing newer than this yet. The next Items arrive with the 16:00 Run.</p></section>",
+      "css": ".ds-waiting { --s-bg: oklch(0.935 0.035 28); --s-ink: oklch(0.46 0.13 32); --s-muted: oklch(0.45 0.04 30); --bg: oklch(0.985 0.006 80); background: color-mix(in oklch, var(--s-bg) 55%, var(--bg)); border-bottom: 1px dashed color-mix(in oklch, var(--s-ink) 45%, transparent); padding: 22px 20px 20px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-waiting-head { display: flex; align-items: flex-end; gap: 14px; padding-bottom: 10px; } .ds-waiting-time { margin: 0; font-size: 3.5rem; line-height: 0.82; font-weight: 250; letter-spacing: -0.035em; color: var(--s-muted); font-variant-numeric: tabular-nums; } .ds-waiting-data { margin: 0; display: flex; flex-direction: column; font-size: 0.8125rem; line-height: 1.3; color: var(--s-muted); } .ds-waiting-data strong { color: oklch(0.24 0.02 265); font-weight: 600; } .ds-waiting-note { margin: 0; font-size: 0.9375rem; color: var(--s-muted); max-width: 34ch; }"
+    },
+    {
+      "name": "Day Strip with Now Marker",
+      "kind": "custom",
+      "description": "Decorative three-Run progress strip tinted by night, morning, and dusk sky with a 2px now marker.",
+      "html": "<div class=\"ds-strip-wrap\" aria-hidden=\"true\"><div class=\"ds-strip\"><span class=\"ds-seg ds-night ds-past\"></span><span class=\"ds-seg ds-morn ds-part\"><span class=\"ds-now\"></span></span><span class=\"ds-seg ds-dusk\"></span></div><div class=\"ds-strip-labels\"><span>00:00</span><span>08:00</span><span>16:00</span></div></div>",
+      "css": ".ds-strip-wrap { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-strip { position: relative; display: flex; height: 6px; } .ds-seg { flex: 1; background: var(--s-bg); } .ds-seg:first-child { border-radius: 3px 0 0 3px; } .ds-seg:last-child { border-radius: 0 3px 3px 0; } .ds-night { --s-bg: oklch(0.925 0.03 278); --s-ink: oklch(0.40 0.12 278); } .ds-morn { --s-bg: oklch(0.955 0.045 92); --s-ink: oklch(0.45 0.09 70); } .ds-dusk { --s-bg: oklch(0.935 0.035 28); --s-ink: oklch(0.46 0.13 32); } .ds-past { background: var(--s-ink); } .ds-part { position: relative; background: linear-gradient(90deg, var(--s-ink) 0 27.5%, var(--s-bg) 27.5%); } .ds-now { position: absolute; top: -3px; left: calc(27.5% - 1px); width: 2px; height: 12px; background: oklch(0.24 0.02 265); border-radius: 1px; } .ds-strip-labels { display: flex; margin-top: 6px; font-size: 0.75rem; color: oklch(0.45 0.02 265); font-variant-numeric: tabular-nums; } .ds-strip-labels span { flex: 1; }"
+    },
+    {
+      "name": "You Were Here Marker",
+      "kind": "custom",
+      "description": "Horizontal hairline divider (rotates vertical on desktop) separating unseen Items from previously seen Runs.",
+      "html": "<div class=\"ds-here\" role=\"note\"><p class=\"ds-here-text\"><strong>You were here at 06:40</strong><span>4 new Items above, the rest you have seen</span></p></div>",
+      "css": ".ds-here { display: flex; align-items: center; gap: 12px; padding: 16px 20px; font: 400 0.875rem/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg, oklch(0.985 0.006 80)); color: var(--text, oklch(0.24 0.02 265)); } .ds-here::before, .ds-here::after { content: ''; height: 1px; background: currentColor; flex: 1; min-width: 12px; } .ds-here::before { flex: 0 0 12px; } .ds-here-text { margin: 0; display: flex; flex-direction: column; line-height: 1.3; } .ds-here-text strong { font-weight: 650; } .ds-here-text span { color: var(--muted, oklch(0.45 0.02 265)); font-size: 0.8125rem; }"
+    },
+    {
+      "name": "Desktop Destination Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-desktop",
+      "description": "Header navigation links (Today, Saved with count) shown at 1024px and wider.",
+      "html": "<nav class=\"ds-top-nav\" aria-label=\"Destinations\"><a class=\"ds-top-link\" href=\"#\" aria-current=\"page\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h16M4 12h16M4 17h10\"/></svg>Today</a><a class=\"ds-top-link\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z\"/></svg><span>Saved <span class=\"ds-count\">3</span></span></a></nav>",
+      "css": ".ds-top-nav { display: inline-flex; align-items: center; gap: 4px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-top-link { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 10px; text-decoration: none; color: var(--muted, oklch(0.45 0.02 265)); font-size: 0.9375rem; font-weight: 500; } .ds-top-link:hover { color: var(--text, oklch(0.24 0.02 265)); background: color-mix(in oklch, var(--text, oklch(0.24 0.02 265)) 6%, transparent); } .ds-top-link[aria-current='page'] { color: var(--text, oklch(0.24 0.02 265)); font-weight: 650; } .ds-top-link[aria-current='page']::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; background: var(--text, oklch(0.24 0.02 265)); border-radius: 1px; } .ds-top-link[aria-current='page'] svg path { stroke-width: 2.25; } .ds-top-link:focus-visible { outline: 2px solid var(--focus, oklch(0.5 0.2 262)); outline-offset: 2px; border-radius: 4px; } .ds-count { font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Explicit End State",
+      "kind": "custom",
+      "description": "Finite closing row terminating Today, Topic Feed, and Saved lists.",
+      "html": "<p class=\"ds-end\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h12M16 7v10M20 7v10\"/></svg><span><strong>That’s today.</strong> Older Items stay in each Topic’s Feed for 30 days.</span></p>",
+      "css": ".ds-end { margin: 0; display: flex; gap: 10px; align-items: flex-start; padding: 22px 20px 28px; border-top: 1px solid var(--rule, oklch(0.24 0.02 265 / 0.14)); font: 400 0.9375rem/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--muted, oklch(0.45 0.02 265)); max-width: 60ch; } .ds-end svg { color: var(--text, oklch(0.24 0.02 265)); margin-top: 1px; flex: none; } .ds-end strong { color: var(--text, oklch(0.24 0.02 265)); font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Day as Sky",
+    "overview": "The day is the layout; each Run is a band or column tinted by the sky at its Run hour, so colour means time. A Reader opens Past Seven to see what passed the Threshold since they last looked, reads down or across a finite day, and stops at an explicit end state.\n\nPast Seven is a calm, flat, zero-chrome news reader built for anonymous Readers on phones first and wide screens second, implemented as a static Vite and plain TypeScript PWA with no UI framework. Surfaces do not cast shadows or float as cards; instead, full-bleed tinted bands distinguish the 00:00 night Run, the 08:00 morning Run, and the 16:00 late-afternoon Run against warm paper (light) or slate-charcoal (dark) structural ground. Every Item shows its 0–10 Score, summarises briefly, and links straight out to its original Source.",
+    "keyCharacteristics": [
+      "Finite over endless: every view ends with an explicit stop mark and closing line.",
+      "Colour means time: sky tints encode Run hour (night, morn, dusk), never Topics or sentiment.",
+      "Two-voice typographic hierarchy: oversized tabular Run-time markers paired with small, exact metadata and compact headlines.",
+      "Flat structural craft: no shadows, no nested rounded boxes; depth comes strictly from sky bands, 1px hairlines, and a dashed boundary for waiting Runs.",
+      "System-synced light and dark themes with a manual override control, verified to exceed WCAG 2.2 AA contrast on every surface tint.",
+      "Device-local state only: Followed Topics and Saved Items never leave the Reader's browser, with no account UI anywhere."
+    ],
+    "rules": [
+      {
+        "name": "The Colour Means Time Rule",
+        "body": "Sky tints identify when a Run occurred — never a Topic, a Score threshold, or a breaking/urgent alert. Keep Topics distinguished by heading text and order, not by hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Sky Ink Rule",
+        "body": "Always apply --s-ink and --s-muted from the same sky class as the --s-bg beneath them. When a Run tag sits inside the neutral Saved view, carry that Item's sky class onto the row so the tag pairs its own sky ink and tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Voice Scale Rule",
+        "body": "Pair oversized, ultra-tight Run-time markers (2.25rem–3.5rem, line-height 0.82) directly beside small exact data (0.75rem–0.8125rem) aligned to the bottom edge. Never fill the gap between them with oversized eyebrows or decorative subheads.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numerals Rule",
+        "body": "Apply font-variant-numeric: tabular-nums to every time marker, Score, Item count, Followed Topic count, Saved count, and day-strip hour label so numbers align vertically and never jitter when values change.",
+        "section": "typography"
+      },
+      {
+        "name": "The Day Is the Grid Rule",
+        "body": "On desktop, the day strip and the Run columns must share one grid column template variable so time above and news below never drift out of alignment when Yesterday expands or the viewport resizes.",
+        "section": "layout"
+      },
+      {
+        "name": "The Order Follows Sight Rule",
+        "body": "Rebuild the DOM order of the Today Run sequence when crossing the 1024px breakpoint so keyboard tab order and screen-reader reading order match the visual flow: newest-first top-to-bottom on phones/tablets, oldest-to-newest left-to-right on desktop.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Sky Rule",
+        "body": "Never add drop shadows, inner glows, or elevated card boxes to Items, Run bands, or bars. If two areas need separation, use a sky-tint shift or a 1px hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the Score visible on every Item row, aligned in the left tabular column with one decimal place (9.4), never hidden behind a click or hover.",
+      "Do link every Item headline directly out to its original Source (target=\"_blank\" rel=\"noopener\") with its Source domain visible beneath the summary.",
+      "Do close every list (Today, Topic Feed, Saved) with the explicit stop-icon end state so the Reader always reaches a finish line.",
+      "Do use the exact glossary terms across all UI copy: Topic, Source, Item, Score, Threshold, Run, Digest, Feed, Reader, Saved Item, Followed Topic.",
+      "Do maintain WCAG 2.2 AA contrast across both light and dark themes and across all three sky tints (>=4.5:1 text, >=3:1 focus indicator).",
+      "Do preserve 44px × 44px minimum interactive hit areas, visible :focus-visible rings, and @media (prefers-reduced-motion: reduce) parity.",
+      "Do compute Run progress percentages, relative ages, and formatted Run hours from live timestamps once the open local-time decision is resolved."
+    ],
+    "donts": [
+      "Don't show full original Source text inside Past Seven; show only headline, short summary, Score, Source domain, and outbound link.",
+      "Don't add infinite scroll, pagination loaders, or auto-advancing recommendation carousels.",
+      "Don't assign hue/colour to individual Topics, Scores, or urgency badges; sky colour means Run time only.",
+      "Don't add drop shadows, frosted glass cards, rounded card borders around Items, or decorative kickers/eyebrows above headings.",
+      "Don't include account, login, cloud-sync, tracking, or ad slots in the interface.",
+      "Don't ship the mockup's \"Sample data\" pill or hard-coded sample times (00:00, 08:00, 16:00, 10:12, 06:40, Mon 28 Dec) in production.",
+      "Don't substitute off-glossary terms (article, story, category, channel, outlet, rating, rank, job, briefing, newsletter, timeline, user, subscriber, favorite, subscription)."
+    ]
+  }
+}

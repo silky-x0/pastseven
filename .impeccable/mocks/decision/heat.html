@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Past Seven</title>
+<script>
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+</script>
+<style>
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --ground: #0b090e; --surface: #17131c; --line: #2d2634;
+  --fg: #f3eee8; --muted: #b6acba; --cold: #1c1429; --focus: #ffd23f;
+  --b0: #6b1265; --b1: #9a1a52; --b2: #c8323a; --b3: #e8661c; --b4: #f6a316; --b5: #ffeaa0;
+  --on0: #fff; --on1: #fff; --on2: #fff; --on3: #1a0b04; --on4: #1a0b04; --on5: #1a0b04;
+  --tile: #f3eee8; --on-tile: #0b090e; --sel: #6b1265; --on-sel: #fff;
+  --frame: #050407;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --ground: #e4e3e1; --surface: #efeeec; --line: #c7c4c1;
+  --fg: #151215; --muted: #4a434d; --cold: #f8f7f5; --focus: #5a1380;
+  --b0: #e0b3d3; --b1: #d47aa8; --b2: #cc3d4c; --b3: #c2410c; --b4: #6e1c0a; --b5: #120806;
+  --on0: #2a0f22; --on1: #2a0f22; --on2: #fff; --on3: #fff; --on4: #fff; --on5: #ffd23f;
+  --tile: #151215; --on-tile: #f3f1ee; --sel: #e0b3d3; --on-sel: #2a0f22;
+  --frame: #cfcdca;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--frame);
+  color: var(--fg);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: var(--sel); color: var(--on-sel); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+svg { flex: none; }
+
+.app {
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 100dvh; width: 100%;
+  margin: 0 auto;
+  background: var(--ground);
+  overflow: hidden;
+}
+@media (min-width: 520px) {
+  .app { width: 390px; height: min(844px, calc(100dvh - 48px)); margin-top: 24px; border-radius: 32px; box-shadow: 0 18px 50px rgb(0 0 0 / .35); }
+}
+.stage { flex: 1; min-height: 0; display: flex; }
+main {
+  flex: 1; min-width: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 12px 28px 16px;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+
+/* sensor noise: canvas-generated, only on non-text heat surfaces */
+.noisy { background-image: var(--noise); background-size: 128px 128px; image-rendering: pixelated; }
+
+/* top bar */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding-top: env(safe-area-inset-top); }
+.sample { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+.mode {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 12px; margin-right: -8px;
+  background: none; border: 0; border-radius: 10px; cursor: pointer;
+  font-size: 14px; font-weight: 600;
+}
+.mode:hover { background: var(--surface); }
+.mode svg { width: 18px; height: 18px; }
+
+/* wordmark */
+.wordmark { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0 12px; }
+.wordmark .gap { width: 9px; }
+.wordmark i {
+  font-style: normal; font-size: 22px; font-weight: 800; line-height: 1;
+  display: inline-block; padding: 6px 5px 5px;
+  background: var(--tile); color: var(--on-tile);
+}
+.wordmark i:nth-child(5n+1) { clip-path: polygon(3% 2%, 100% 0, 96% 100%, 0 95%); transform: rotate(-2deg); }
+.wordmark i:nth-child(5n+2) { clip-path: polygon(0 6%, 95% 0, 100% 93%, 5% 100%); transform: rotate(1.5deg) translateY(1px); }
+.wordmark i:nth-child(5n+3) { clip-path: polygon(6% 0, 100% 4%, 94% 97%, 0 100%); transform: rotate(-1deg) translateY(-1px); }
+.wordmark i:nth-child(5n+4) { clip-path: polygon(0 0, 97% 7%, 100% 100%, 3% 92%); transform: rotate(2.5deg); }
+.wordmark i:nth-child(5n)   { clip-path: polygon(4% 5%, 100% 0, 97% 96%, 0 100%); transform: rotate(-1.5deg) translateY(1px); }
+.wordmark .h1 { background: var(--b1); color: var(--on1); }
+.wordmark .h2 { background: var(--b2); color: var(--on2); }
+.wordmark .h3 { background: var(--b3); color: var(--on3); }
+.wordmark .h4 { background: var(--b4); color: var(--on4); }
+.wordmark .h5 { background: var(--b5); color: var(--on5); }
+
+.runs { font-size: 14px; color: var(--muted); }
+.runs strong { color: var(--fg); font-weight: 600; }
+.lede { font-size: 15px; margin-top: 2px; }
+
+/* home heat field */
+.fieldhead { margin: 22px 0 8px; font-size: 13px; color: var(--muted); }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 8px; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.cols span:first-child { color: var(--fg); }
+.rows { margin: 0 -8px; }
+.row {
+  display: block; text-decoration: none;
+  padding: 8px; border-radius: 12px; min-height: 44px;
+}
+.row:hover { background: var(--surface); }
+.row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.tname { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.rd { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rd svg { width: 14px; height: 14px; color: var(--muted); }
+.row .rd { font-size: 15px; }
+.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 30px; }
+.cell { display: flex; gap: 2px; background-color: var(--cold); }
+.blk { flex: 1; background-color: var(--c); }
+.endnote { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.endnote strong { color: var(--fg); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .warm .blk { animation: warm .9s steps(5, jump-end) both; animation-delay: calc(var(--i) * 55ms); }
+  @keyframes warm { from { filter: brightness(.3) saturate(.2); } }
+}
+
+/* topic feed */
+.back {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 10px 0 4px; margin-left: -4px;
+  border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 15px;
+}
+.back:hover { background: var(--surface); }
+.back svg { width: 20px; height: 20px; }
+.vh1 { font-size: 26px; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; margin-top: 8px; }
+.vh1:focus, .vh1-home:focus { outline: none; }
+.vh1:focus-visible { outline: 2px solid var(--focus); }
+.vsub { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.digest { margin: 18px 0 8px; padding: 14px 16px; background: var(--surface); border-radius: 12px; }
+.digest h2 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.digest p { font-size: 16px; line-height: 1.5; max-width: 65ch; }
+
+.items > li + li { border-top: 1px solid var(--line); }
+.item { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; padding: 18px 0 12px; }
+.item:has(.hl:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
+.spot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.patch { position: relative; width: 56px; height: 56px; border-radius: 4px; overflow: hidden; }
+.patch .xh { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; }
+.spot .rd { font-size: 17px; }
+.spot .rd svg { width: 13px; height: 13px; }
+.spot .run { margin-top: -4px; font-size: 11px; line-height: 1.25; color: var(--muted); text-align: center; }
+.item h3 { font-size: 17px; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; }
+.hl { text-decoration: none; }
+.hl:focus-visible { outline: none; }
+.hl::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.item:hover .hl { text-decoration: underline; }
+.sum { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; column-gap: 10px; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.src { display: inline-flex; align-items: center; gap: 3px; color: var(--fg); font-weight: 500; white-space: nowrap; }
+.age { white-space: nowrap; }
+.src svg { width: 13px; height: 13px; }
+.save {
+  position: relative; z-index: 2;
+  margin-top: -2px;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 0; justify-content: center;
+  background: none; border: 0; border-radius: 10px; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: var(--fg);
+}
+.save:hover { background: var(--surface); }
+.save svg { width: 20px; height: 20px; }
+.save[aria-pressed=true] { color: var(--b3); }
+:root[data-theme=light] .save[aria-pressed=true] { color: var(--fg); }
+.save[aria-pressed=true] svg path { fill: currentColor; }
+.ttag { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+
+.end { margin-top: 8px; }
+.end-cold { height: 14px; border-radius: 3px; background-color: var(--cold); }
+.end p { margin-top: 12px; font-size: 15px; }
+.end p span { color: var(--muted); }
+
+.empty { margin-top: 28px; }
+.empty h2 { font-size: 18px; font-weight: 650; }
+.empty p svg { width: 18px; height: 18px; vertical-align: -3px; }
+.empty p { margin-top: 6px; color: var(--muted); font-size: 15px; max-width: 34ch; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; padding: 0 16px;
+  border-radius: 999px; background: var(--fg); color: var(--ground); text-decoration: none; font-weight: 650; font-size: 15px;
+}
+
+/* thermal scale */
+.scale {
+  flex: none; width: 50px;
+  display: flex; flex-direction: column;
+  padding: 60px 8px 20px 0;
+}
+.scale-hot { flex: 1; display: grid; grid-template-columns: 1fr 12px; }
+.ticks { position: relative; font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ticks span { position: absolute; right: 4px; transform: translateY(-50%); line-height: 1; }
+.ticks span::after { content: ""; position: absolute; right: -4px; top: 50%; width: 3px; border-top: 1px solid var(--muted); }
+.bands { display: flex; flex-direction: column; border-radius: 2px 2px 0 0; overflow: hidden; }
+.bands i { flex: 1; }
+.scale-cold { flex: none; height: 92px; display: grid; grid-template-columns: 1fr 12px; }
+.scale-cold .bar { background-color: var(--cold); border-radius: 0 0 2px 2px; }
+.scale-cold .lbl { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: end; padding-left: 4px; font-size: 11px; font-weight: 600; color: var(--muted); text-align: start; line-height: 1.2; }
+
+/* bottom nav */
+nav {
+  flex: none; display: grid; grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--ground);
+}
+nav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 60px; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--muted);
+}
+nav a[aria-current=page] { color: var(--fg); }
+nav a[aria-current=page] svg { color: var(--b3); }
+:root[data-theme=light] nav a[aria-current=page] svg { color: var(--fg); }
+nav a:focus-visible { outline-offset: -4px; }
+nav svg { width: 22px; height: 22px; }
+.count { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <main id="main">
+      <div class="topbar">
+        <span class="sample">Sample data</span>
+        <button class="mode" id="mode" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 6a2 2 0 0 1 2-2h6v16H6a2 2 0 0 1-2-2z" fill="currentColor"/></svg>
+          <span id="mode-label"></span>
+        </button>
+      </div>
+      <div id="view"></div>
+    </main>
+    <aside class="scale" role="img" aria-label="Heat scale: Score 10.0 at the top down to 7.0 at the bottom. Items below 7.0 are not shown.">
+      <div class="scale-hot" aria-hidden="true">
+        <div class="ticks">
+          <span style="top:0">10.0</span><span style="top:16.667%">9.5</span><span style="top:33.333%">9.0</span><span style="top:50%">8.5</span><span style="top:66.667%">8.0</span><span style="top:83.333%">7.5</span><span style="top:100%">7.0</span>
+        </div>
+        <div class="bands noisy"><i style="background-color:var(--b5)"></i><i style="background-color:var(--b4)"></i><i style="background-color:var(--b3)"></i><i style="background-color:var(--b2)"></i><i style="background-color:var(--b1)"></i><i style="background-color:var(--b0)"></i></div>
+      </div>
+      <div class="scale-cold" aria-hidden="true">
+        <span class="lbl">Below 7.0: not shown</span>
+        <div class="bar noisy"></div>
+      </div>
+    </aside>
+  </div>
+  <nav aria-label="Main">
+    <a href="#/" id="nav-feed">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h9"/></svg>
+      Feed
+    </a>
+    <a href="#/saved" id="nav-saved">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 4h11v16l-5.5-3.8L6.5 20z"/></svg>
+      <span>Saved <span class="count" id="count"></span></span>
+    </a>
+  </nav>
+</div>
+
+<script>
+const TOPICS = [
+  { id: 'tech', name: 'Technology & Science', digest: 'Four chipmakers signed on to one spec for stacking memory on processors, which could lower costs for smaller designers. A volunteer-run browser engine passed 90% of web compatibility tests.' },
+  { id: 'business', name: 'Business & Finance', digest: 'The central bank held rates for a fourth meeting and pointed to a first cut in spring. Mutual fund fees fell for the tenth year in a row.' },
+  { id: 'politics', name: 'Politics & Policy', digest: 'A Senate committee voted 14-7 to require labels on AI-generated political ads. The bill now goes to a floor vote.' },
+  { id: 'world', name: 'World / Geopolitics', digest: 'Talks to end the fighting restarted after a two-week break, and aid can move through one northern crossing again. Separately, the trade bloc voted to admit two new members, ending a decade of negotiation.' },
+  { id: 'legal', name: 'Legal, Crime & Civic', digest: 'The city council approved a $40M plan to replace lead water pipes in about 12,000 homes by 2030.' },
+  { id: 'health', name: 'Health & Environment', digest: 'A weekly blood pressure pill matched daily drugs in a year-long trial. Heatwave warnings are out across three southern states.' },
+  { id: 'sports', name: 'Sports', digest: 'A 19-year-old midfielder moves for a league-record fee; the deal completes next month.' },
+  { id: 'culture', name: 'Culture, Entertainment & Lifestyle', digest: 'Three streaming services are raising ad-free prices by one to three dollars a month from February.' },
+];
+const ITEMS = [
+  [1, 'tech', 9.4, 'Chipmakers agree on a shared standard for stacking memory on processors', 'chipwire.example', 2, 'Four large manufacturers signed on to one packaging spec, which could cut costs for smaller chip designers within two years.'],
+  [2, 'business', 8.7, 'Central bank holds rates, signals first cut could come in spring', 'ledgerdaily.example', 1, 'Policymakers kept rates unchanged for a fourth meeting and said inflation is cooling faster than expected.'],
+  [3, 'politics', 8.1, 'Senate committee advances bill requiring labels on AI-generated political ads', 'capitolnotes.example', 5, 'The bill passed committee 14-7 and now heads to a floor vote; platforms would have 90 days to comply.'],
+  [4, 'world', 9.1, 'Ceasefire talks resume after two-week pause; aid convoys allowed through northern crossing', 'worlddesk.example', 1, 'Negotiators met for the first time since the pause, and both sides agreed to open one crossing for aid.'],
+  [5, 'legal', 7.4, 'City council approves $40M plan to replace lead water pipes by 2030', 'civicwire.example', 7, 'The plan covers about 12,000 homes and is funded mostly by a federal grant.'],
+  [6, 'health', 8.9, 'Late-stage trial finds weekly pill lowers blood pressure as well as daily drugs', 'healthbeat.example', 1, 'The trial followed 6,000 adults for a year; regulators could review the drug next year.'],
+  [7, 'sports', 7.8, 'Record transfer fee agreed for 19-year-old midfielder', 'matchday.example', 6, 'The fee beats the previous league record by about a fifth; the move completes next month.'],
+  [8, 'culture', 7.2, 'Streaming services begin raising prices for ad-free plans again', 'screenlog.example', 9, 'Three services announced increases of one to three dollars a month starting in February.'],
+  [9, 'tech', 7.6, 'Open-source browser engine passes 90% of web compatibility tests', 'chipwire.example', 10, 'The volunteer-run project hit the milestone after four years; a public beta is planned.'],
+  [10, 'business', 7.1, 'Mutual fund fees fall to a record low as index funds grow', 'ledgerdaily.example', 14, 'Average fees dropped for the tenth straight year, driven by low-cost index products.'],
+  [11, 'health', 7.3, 'Heatwave warnings issued across three southern states', 'healthbeat.example', 15, 'Temperatures are forecast to stay above 40°C through the weekend.'],
+  [12, 'world', 8.3, 'Trade bloc approves new members after decade of talks', 'worlddesk.example', 16, 'Two countries will join next year, giving the bloc a combined market of 400 million people.'],
+].map(([id, topic, score, title, source, age, summary]) => ({ id, topic, score, title, source, age, summary }));
+const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+const NEXT_RUN = '16:00';
+const RUNS = ['Today 08:00', 'Today 00:00', 'Yesterday 16:00'];
+
+// Score -> sensor LUT band: six 0.5-wide bands from 7.0 up.
+const band = s => Math.max(0, Math.min(5, Math.floor((s - 7) / 0.5 + 1e-9)));
+// Sample rule from the brief: under 2h = 08:00 Run; ages are bucketed into the two earlier Runs.
+const runOf = age => age < 2 ? 0 : age < 10 ? 1 : 2;
+// Heat left after each Run of age; the rest is lost to the cold ground.
+const KEEP = [100, 55, 30];
+const heat = (b, run) => run ? `color-mix(in oklab, var(--b${b}) ${KEEP[run]}%, var(--cold))` : `var(--b${b})`;
+
+console.assert(band(7.0) === 0 && band(7.4) === 0 && band(7.5) === 1 && band(8.7) === 3 && band(9.4) === 4 && band(9.5) === 5 && band(10) === 5, 'band LUT');
+console.assert(runOf(1) === 0 && runOf(2) === 1 && runOf(9) === 1 && runOf(10) === 2, 'run buckets');
+
+// Hot spot: one ring per band from 7.0 up to the Item's own band, so hotter Items show a larger, hotter core.
+function patchBg(item) {
+  const b = band(item.score), run = runOf(item.age);
+  const R = 11 + 3.4 * b, w = R / (b + 1);
+  const stops = [];
+  for (let i = 0; i <= b; i++) stops.push(`${heat(b - i, run)} ${(i * w).toFixed(1)}px ${((i + 1) * w).toFixed(1)}px`);
+  stops.push(`var(--cold) ${R.toFixed(1)}px`);
+  return `var(--noise), radial-gradient(circle closest-side, ${stops.join(', ')})`;
+}
+
+const KEY = 'pastseven.saved';
+let saved;
+try { saved = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { saved = new Set(); }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch {} };
+
+const ICON = {
+  xh: '<svg class="xh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v4.5M8 10.5V15M1 8h4.5M10.5 8H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
+  xhBig: '<svg class="xh" viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M13 3v6.5M13 16.5V23M3 13h6.5M16.5 13H23" stroke="#000" stroke-opacity=".6" stroke-width="3.6"/><path d="M13 3v6.5M13 16.5V23M3 13h6.5M16.5 13H23" stroke="#fff" stroke-width="1.6"/></svg>',
+  ext: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l6-6M6.5 5H11v4.5"/></svg>',
+  save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16l-5.5-3.8L6.5 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>',
+};
+
+const fmt = s => s.toFixed(1);
+const plural = n => `${n} Item${n === 1 ? '' : 's'}`;
+const byNewest = (a, b) => a.age - b.age;
+
+const view = document.getElementById('view');
+const main = document.getElementById('main');
+let warmed = false;
+
+function homeView() {
+  let i = 0;
+  const rows = TOPICS.map(t => {
+    const items = ITEMS.filter(x => x.topic === t.id);
+    const top = Math.max(...items.map(x => x.score));
+    const cells = [0, 1, 2].map(run => {
+      const blks = items.filter(x => runOf(x.age) === run).sort((a, b) => b.score - a.score)
+        .map(x => `<span class="blk noisy" style="--c:${heat(band(x.score), run)};--i:${i++}"></span>`).join('');
+      return `<span class="cell noisy">${blks}</span>`;
+    }).join('');
+    return `<li><a class="row" href="#/topic/${t.id}">
+      <span class="row-top"><span class="tname">${t.name}</span><span class="rd"><span class="sr">, top Score </span>${ICON.xh}<span>${fmt(top)}</span></span></span>
+      <span class="strip" aria-hidden="true">${cells}</span>
+      <span class="sr">, ${plural(items.length)}. Open Feed.</span>
+    </a></li>`;
+  }).join('');
+  const html = `
+    <h1 tabindex="-1" class="vh1-home"><span class="sr">Past Seven</span><span class="wordmark" aria-hidden="true">
+      <i>P</i><i>a</i><i>s</i><i>t</i><span class="gap"></span><i class="h1">S</i><i class="h2">e</i><i class="h3">v</i><i class="h4">e</i><i class="h5">n</i>
+    </span></h1>
+    <p class="runs">Last Run <strong class="num">08:00</strong> · Next Run <strong class="num">${NEXT_RUN}</strong></p>
+    <p class="lede">${plural(ITEMS.length)} scored 7.0 or more in the last three Runs.</p>
+    <p class="fieldhead">Latest Run on the left. Older Runs lose heat. Tap a Topic for its Feed.</p>
+    <div class="cols" aria-hidden="true">${RUNS.map(r => `<span>${r}</span>`).join('')}</div>
+    <ul class="rows${warmed ? '' : ' warm'}">${rows}</ul>
+    <p class="endnote"><strong>That is every Topic.</strong> Next Run ${NEXT_RUN}.</p>`;
+  warmed = true;
+  return html;
+}
+
+function itemHTML(x, withTopic) {
+  const on = saved.has(x.id);
+  return `<li class="item">
+    <div class="spot">
+      <div class="patch noisy" aria-hidden="true" style="background-image:${patchBg(x)};background-size:128px 128px,100% 100%">${ICON.xhBig}</div>
+      <p class="rd">${ICON.xh}<span class="sr">Score </span><span>${fmt(x.score)}</span></p>
+      <p class="run num">${RUNS[runOf(x.age)].replace('Today ', '').replace('Yesterday ', 'Yest. ')} Run</p>
+      <button class="save" type="button" data-save="${x.id}" aria-pressed="${on}" title="Save">${ICON.save}<span class="sr">Save</span></button>
+    </div>
+    <div>
+      ${withTopic ? `<p class="ttag">${TOPIC[x.topic].name}</p>` : ''}
+      <h3><a class="hl" href="https://${x.source}/" target="_blank" rel="noopener noreferrer">${x.title}<span class="sr"> (opens ${x.source} in a new tab)</span></a></h3>
+      <p class="sum">${x.summary}</p>
+      <div class="meta">
+        <span class="src">${x.source}${ICON.ext}</span>
+        <span class="age num">${x.age}h ago</span>
+      </div>
+    </div>
+  </li>`;
+}
+
+function topicView(id) {
+  const t = TOPIC[id];
+  const items = ITEMS.filter(x => x.topic === id).sort(byNewest);
+  return `
+    <a class="back" href="#/">${ICON.back}All Topics</a>
+    <h1 class="vh1" tabindex="-1">${t.name}</h1>
+    <p class="vsub">${plural(items.length)} above 7.0, newest first</p>
+    <section class="digest"><h2>Today’s Digest</h2><p>${t.digest}</p></section>
+    <ol class="items">${items.map(x => itemHTML(x)).join('')}</ol>
+    <div class="end"><div class="end-cold noisy" aria-hidden="true"></div>
+      <p><strong>Nothing else above 7.0 in this Topic.</strong> <span>Next Run ${NEXT_RUN}.</span></p></div>`;
+}
+
+function savedView() {
+  const items = ITEMS.filter(x => saved.has(x.id)).sort(byNewest);
+  const head = `<h1 class="vh1" tabindex="-1">Saved</h1><p class="vsub">Saved Items stay on this device only.</p>`;
+  if (!items.length) return head + `
+    <div class="empty"><h2>No Saved Items yet</h2>
+      <p>Tap the Save mark ${ICON.save} on any Item to keep it here for later.</p>
+      <a class="btn" href="#/">Browse Topics</a></div>`;
+  return head + `<ol class="items" style="margin-top:8px">${items.map(x => itemHTML(x, true)).join('')}</ol>
+    <div class="end"><div class="end-cold noisy" aria-hidden="true"></div><p><strong>That is everything you saved.</strong></p></div>`;
+}
+
+function updateCount() {
+  document.getElementById('count').textContent = saved.size ? `(${saved.size})` : '';
+}
+
+function route(focus) {
+  const h = location.hash.slice(1);
+  const m = h.match(/^\/topic\/(\w+)$/);
+  const isSaved = h === '/saved';
+  view.innerHTML = m && TOPIC[m[1]] ? topicView(m[1]) : isSaved ? savedView() : homeView();
+  document.getElementById('nav-feed').toggleAttribute('aria-current', !isSaved);
+  document.getElementById('nav-saved').toggleAttribute('aria-current', isSaved);
+  document.querySelectorAll('nav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
+  main.scrollTop = 0;
+  if (focus) view.querySelector('h1').focus({ preventScroll: true });
+}
+
+view.addEventListener('click', e => {
+  const b = e.target.closest('[data-save]');
+  if (!b) return;
+  const id = Number(b.dataset.save);
+  saved.has(id) ? saved.delete(id) : saved.add(id);
+  persist();
+  updateCount();
+  if (location.hash === '#/saved') return route(true);
+  const on = saved.has(id);
+  b.setAttribute('aria-pressed', on);
+});
+
+// Fixed-pattern sensor noise: per-pixel grain plus faint per-column offsets, as a microbolometer shows.
+(function noise() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d'), img = g.createImageData(64, 64);
+  const col = Array.from({ length: 64 }, () => (Math.random() - 0.5) * 60);
+  for (let p = 0; p < 64 * 64; p++) {
+    const v = Math.max(0, Math.min(255, 128 + (Math.random() - 0.5) * 255 + col[p % 64]));
+    img.data.set([v, v, v, 20], p * 4);
+  }
+  g.putImageData(img, 0, 0);
+  document.documentElement.style.setProperty('--noise', `url(${c.toDataURL()})`);
+})();
+
+const root = document.documentElement;
+const modeBtn = document.getElementById('mode');
+let userPicked = false;
+function paintMode() {
+  const dark = root.dataset.theme === 'dark';
+  document.getElementById('mode-label').innerHTML = `${dark ? 'White-hot' : 'Black-hot'}<span class="sr"> mode. Switch to ${dark ? 'Black-hot' : 'White-hot'}.</span>`;
+}
+modeBtn.addEventListener('click', () => {
+  userPicked = true;
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  paintMode();
+});
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+  if (userPicked) return;
+  root.dataset.theme = e.matches ? 'light' : 'dark';
+  paintMode();
+});
+
+addEventListener('hashchange', () => route(true));
+paintMode();
+updateCount();
+route(false);
+</script>
+</body>
+</html>
