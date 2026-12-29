@@ -1,8 +1,10 @@
 import {
+  DEFAULT_THRESHOLD,
   TOPIC_MAP,
   TOPICS,
   type ItemData,
   type ThemePreference,
+  type Threshold,
   type TopicId,
   type VisitState,
 } from './types.ts';
@@ -18,6 +20,7 @@ const KEYS = {
   saved: 'p7.savedItems',
   visit: 'p7.visit',
   theme: 'p7.theme',
+  threshold: 'p7.threshold',
 } as const;
 
 function defaultStorage(): StorageLike | null {
@@ -154,4 +157,24 @@ export function saveTheme(theme: ThemePreference, storage: StorageLike | null = 
   } catch {
     // Ignored when storage is unavailable.
   }
+}
+
+export function isValidThreshold(raw: unknown): raw is Threshold {
+  return typeof raw === 'number' && Number.isInteger(raw) && raw >= 4 && raw <= 9;
+}
+
+export function loadThreshold(storage: StorageLike | null = defaultStorage()): Threshold {
+  if (!storage) return DEFAULT_THRESHOLD;
+  try {
+    const raw = storage.getItem(KEYS.threshold);
+    if (raw === null) return DEFAULT_THRESHOLD;
+    const parsed: unknown = JSON.parse(raw);
+    return isValidThreshold(parsed) ? parsed : DEFAULT_THRESHOLD;
+  } catch {
+    return DEFAULT_THRESHOLD;
+  }
+}
+
+export function saveThreshold(threshold: Threshold, storage: StorageLike | null = defaultStorage()): void {
+  writeJson(storage, KEYS.threshold, threshold);
 }

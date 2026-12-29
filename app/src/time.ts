@@ -1,13 +1,18 @@
-import type {
-  ItemData,
-  MetaData,
-  PreviousDayGroup,
-  RunSlot,
-  RunWaitingState,
-  Sky,
-  TodayModel,
-  TodayRunEntry,
-  VisitState,
+import {
+  DEFAULT_THRESHOLD,
+  type ItemData,
+  type MetaData,
+  type PreviousDayGroup,
+  type RunSlot,
+  type RunWaitingState,
+  type Sky,
+  type Threshold,
+  type TodayModel,
+  type TodayRunEntry,
+  type TopicData,
+  type TopicModel,
+  type TopicRunEntry,
+  type VisitState,
 } from './types.ts';
 
 const HOUR_MS = 3_600_000;
@@ -272,22 +277,27 @@ export function buildTodayModel(
   previousVisitAt: string | null,
   previousSeenRunAt: string | null,
   timeZone?: string,
+  threshold: Threshold = DEFAULT_THRESHOLD,
 ): TodayModel {
   const todayKey = localDateKey(now, timeZone);
   const slots = localDayRunSlots(meta, now, timeZone);
 
-  const byRun = new Map<string, { ms: number; items: ItemData[] }>();
+  const byRun = new Map<string, { ms: number; items: ItemData[]; hidden: number }>();
   for (const item of items) {
     const ms = Date.parse(item.runAt);
     if (!Number.isFinite(ms)) continue;
     const key = new Date(ms).toISOString();
     let bucket = byRun.get(key);
     if (!bucket) {
-      bucket = { ms, items: [] };
+      bucket = { ms, items: [], hidden: 0 };
       byRun.set(key, bucket);
     }
     if (followedIds.has(item.topic)) {
-      bucket.items.push(item);
+      if (item.score >= threshold) {
+        bucket.items.push(item);
+      } else {
+        bucket.hidden += 1;
+      }
     }
   }
 
@@ -296,7 +306,7 @@ export function buildTodayModel(
   if (Number.isFinite(lastRunMs)) {
     const lastKey = new Date(lastRunMs).toISOString();
     if (!byRun.has(lastKey)) {
-      byRun.set(lastKey, { ms: lastRunMs, items: [] });
+      byRun.set(lastKey, { ms: lastRunMs, items: [], hidden: 0 });
     }
   }
 
@@ -316,6 +326,7 @@ export function buildTodayModel(
         waitingState: null,
         seen: !isRunNew(iso, previousSeenRunAt),
         items: bucket.items,
+        hiddenByThreshold: bucket.hidden,
       };
     })
     .sort((a, b) => a.ms - b.ms);
@@ -377,6 +388,7 @@ export function buildTodayModel(
         waitingState: countdown.state,
         seen: false,
         items: [],
+        hiddenByThreshold: 0,
       };
     }
   }
@@ -418,5 +430,75 @@ export function buildTodayModel(
     newCount,
     previousVisitHHMM,
     previousVisitDayNote,
+  };
+}
+
+export function buildTopicModel(
+  meta: MetaData,
+  data: TopicData,
+  threshold: Threshold = DEFAULT_THRESHOLD,
+  now: Date = new Date(),
+  timeZone?: string,
+): TopicModel {
+  const byRun = new Map<string, { ms: number; visible: ItemData[]; hidden: number }>();
+  const ensureBucket = (ms: number) => {
+    const key = new Date(ms).toISOString();
+    let bucket = byRun.get(key);
+    if (!bucket) {
+      bucket = { ms, visible: [], hidden: 0 };
+      byRun.set(key, bucket);
+    }
+    return { key, bucket };
+  };
+
+  for (const item of data.items) {
+    const ms = Date.parse(item.runAt);
+    if (!Number.isFinite(ms)) continue;
+    const { bucket } = ensureBucket(ms);
+    if (item.score >= threshold) {
+      bucket.visible.push(item);
+    } else {
+      bucket.hidden += 1;
+    }
+  }
+
+  // Always include the newest Run even when this Topic has no Items in it.
+  const latestMs = Date.parse(meta.lastRun);
+  if (Number.isFinite(latestMs)) {
+    ensureBucket(latestMs);
+  }
+
+  const digestByRun = new Map<string, string>();
+  for (const d of data.digests) {
+    const ms = Date.parse(d.runAt);
+    if (!Number.isFinite(ms)) continue;
+    const { key } = ensureBucket(ms);
+    digestByRun.set(key, d.text);
+  }
+
+  const runs: TopicRunEntry[] = [...byRun.entries()]
+    .sort((a, b) => b[1].ms - a[1].ms)
+    .map(([iso, bucket]) => {
+      const d = new Date(bucket.ms);
+      const day = dayLabelFor(iso, now, timeZone);
+      return {
+        key: iso,
+        iso,
+        ms: bucket.ms,
+        hhmm: formatHHMM(d, timeZone),
+        sky: skyForIso(iso, timeZone),
+        dayLabel: day.label,
+        isToday: day.isToday,
+        items: bucket.visible,
+        hiddenByThreshold: bucket.hidden,
+        digest: digestByRun.get(iso) ?? null,
+      };
+    });
+
+  const visibleCount = runs.reduce((sum, r) => sum + r.items.length, 0);
+  return {
+    runs,
+    visibleCount,
+    rawCount: data.items.length,
   };
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   buildTodayModel,
+  buildTopicModel,
   formatCountdown,
   isRunNew,
   localDayRunSlots,
@@ -14,11 +15,14 @@ import {
   loadFollowed,
   loadSavedItems,
   loadTheme,
+  loadThreshold,
   loadVisit,
   saveFollowed,
+  saveSavedItems,
+  saveThreshold,
   type StorageLike,
 } from '../src/storage.ts';
-import { TOPICS, type ItemData, type MetaData } from '../src/types.ts';
+import { TOPICS, type ItemData, type MetaData, type TopicData } from '../src/types.ts';
 
 function makeItem(overrides: Partial<ItemData> = {}): ItemData {
   return {
@@ -417,5 +421,157 @@ test('storage helpers survive old visit format, corrupt, missing, and throwing l
   assert.deepEqual(loadSavedItems(throwing), []);
   assert.equal(loadVisit(throwing), null);
   assert.equal(loadTheme(throwing), null);
+  assert.equal(loadThreshold(throwing), 7);
   assert.doesNotThrow(() => saveFollowed(['technology'], throwing));
+  assert.doesNotThrow(() => saveThreshold(5, throwing));
+});
+
+test('loadThreshold validates whole steps 4..9 and falls back to 7 on missing or corrupt values', () => {
+  const map = new Map<string, string>();
+  const storage: StorageLike = {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => {
+      map.set(k, v);
+    },
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+
+  // Missing falls back to 7.
+  assert.equal(loadThreshold(storage), 7);
+
+  // Every valid whole step round-trips.
+  for (const valid of [4, 5, 6, 7, 8, 9] as const) {
+    saveThreshold(valid, storage);
+    assert.equal(loadThreshold(storage), valid);
+  }
+
+  // Corrupt, out-of-range, fractional, and non-numeric values fall back to 7.
+  for (const bad of ['', 'abc', '3', '10', '0', '-4', '7.5', '6.9', '"7"', 'null', 'true', '{}', '[7]']) {
+    map.set('p7.threshold', bad);
+    assert.equal(loadThreshold(storage), 7, `expected fallback for ${JSON.stringify(bad)}`);
+  }
+});
+
+test('Threshold filters Items at exact boundary, keeps counts matching lists, and ignores Saved Items', () => {
+  const meta: MetaData = {
+    cadenceHours: 8,
+    lastRun: '2026-12-29T08:00:00Z',
+    nextRun: '2026-12-29T16:00:00Z',
+  };
+  const items: ItemData[] = [
+    makeItem({ id: 'y-low', topic: 'science', score: 6.9, runAt: '2026-12-28T16:00:00Z' }),
+    makeItem({ id: 'y-exact', topic: 'science', score: 7.0, runAt: '2026-12-28T16:00:00Z' }),
+    makeItem({ id: 't0-low', topic: 'technology', score: 4.0, runAt: '2026-12-29T00:00:00Z' }),
+    makeItem({ id: 't0-mid', topic: 'technology', score: 6.9, runAt: '2026-12-29T00:00:00Z' }),
+    makeItem({ id: 't8-exact', topic: 'research', score: 7.0, runAt: '2026-12-29T08:00:00Z' }),
+    makeItem({ id: 't8-high', topic: 'research', score: 8.5, runAt: '2026-12-29T08:00:00Z' }),
+    makeItem({ id: 't8-unfollowed', topic: 'sports', score: 5.0, runAt: '2026-12-29T08:00:00Z' }),
+  ];
+  const followed = new Set(TOPICS.filter((t) => t.id !== 'sports').map((t) => t.id));
+  const now = new Date('2026-12-29T10:00:00Z');
+  const prevVisit = '2026-12-29T01:00:00Z';
+  const prevSeen = '2026-12-29T00:00:00Z';
+
+  // At default 7: 7.0 passes, 6.9 is hidden, seen state is per Run.
+  const at7 = buildTodayModel(meta, items, followed, now, prevVisit, prevSeen, 'UTC', 7);
+  assert.deepEqual(at7.previousDay?.runs[0]?.items.map((i) => i.id), ['y-exact']);
+  assert.equal(at7.previousDay?.totalItems, 1);
+  assert.equal(at7.previousDay?.runs[0]?.hiddenByThreshold, 1);
+  assert.equal(at7.runs[0]?.items.length, 0);
+  assert.equal(at7.runs[0]?.hiddenByThreshold, 2);
+  assert.equal(at7.runs[0]?.seen, true);
+  assert.deepEqual(at7.runs[1]?.items.map((i) => i.id), ['t8-exact', 't8-high']);
+  assert.equal(at7.runs[1]?.hiddenByThreshold, 0); // unfollowed sports item is excluded from hidden count
+  assert.equal(at7.runs[1]?.seen, false);
+  assert.equal(at7.newCount, at7.runs[1]?.items.length);
+  assert.equal(at7.showHere, true);
+
+  // At 4: 4.0 passes, all counts match lists, seen state and showHere stay identical.
+  const at4 = buildTodayModel(meta, items, followed, now, prevVisit, prevSeen, 'UTC', 4);
+  assert.equal(at4.previousDay?.totalItems, 2);
+  assert.equal(at4.runs[0]?.items.length, 2);
+  assert.equal(at4.runs[0]?.hiddenByThreshold, 0);
+  assert.equal(at4.runs[0]?.seen, true);
+  assert.equal(at4.runs[1]?.items.length, 2);
+  assert.equal(at4.runs[1]?.seen, false);
+  assert.equal(at4.newCount, 2);
+  assert.equal(at4.showHere, true);
+
+  // At 9: no items pass, hiddenByThreshold reports exact counts, seen state unchanged.
+  const at9 = buildTodayModel(meta, items, followed, now, prevVisit, prevSeen, 'UTC', 9);
+  assert.equal(at9.previousDay?.totalItems, 0);
+  assert.equal(at9.previousDay?.runs[0]?.hiddenByThreshold, 2);
+  assert.equal(at9.runs[0]?.items.length, 0);
+  assert.equal(at9.runs[0]?.hiddenByThreshold, 2);
+  assert.equal(at9.runs[0]?.seen, true);
+  assert.equal(at9.runs[1]?.items.length, 0);
+  assert.equal(at9.runs[1]?.hiddenByThreshold, 2);
+  assert.equal(at9.runs[1]?.seen, false);
+  assert.equal(at9.newCount, 0);
+  assert.equal(at9.showHere, true);
+
+  // Topic Feed model preserves Digest even when Threshold 9 hides all Items.
+  const topicData: TopicData = {
+    topic: 'research',
+    items: [
+      makeItem({ id: 'r1', topic: 'research', score: 7.0, runAt: '2026-12-29T08:00:00Z' }),
+      makeItem({ id: 'r2', topic: 'research', score: 8.5, runAt: '2026-12-29T08:00:00Z' }),
+      makeItem({ id: 'r3', topic: 'research', score: 5.5, runAt: '2026-12-29T08:00:00Z' }),
+    ],
+    digests: [{ runAt: '2026-12-29T08:00:00Z', text: 'Two papers posted.' }],
+  };
+  const topicAt9 = buildTopicModel(meta, topicData, 9, now, 'UTC');
+  assert.equal(topicAt9.visibleCount, 0);
+  assert.equal(topicAt9.rawCount, 3);
+  assert.equal(topicAt9.runs[0]?.items.length, 0);
+  assert.equal(topicAt9.runs[0]?.hiddenByThreshold, 3);
+  assert.equal(topicAt9.runs[0]?.digest, 'Two papers posted.');
+
+  const topicAt7 = buildTopicModel(meta, topicData, 7, now, 'UTC');
+  assert.equal(topicAt7.visibleCount, 2);
+  assert.equal(topicAt7.runs[0]?.items.length, 2);
+  assert.equal(topicAt7.runs[0]?.hiddenByThreshold, 1);
+
+  // Saved Items storage ignores Threshold completely (items below 7 remain saved and returned).
+  const map = new Map<string, string>();
+  const storage: StorageLike = {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => {
+      map.set(k, v);
+    },
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+  const lowItem = makeItem({ id: 'low-saved', score: 4.2 });
+  saveThreshold(9, storage);
+  saveSavedItems([lowItem], storage);
+  assert.equal(loadThreshold(storage), 9);
+  assert.deepEqual(loadSavedItems(storage).map((i) => i.id), ['low-saved']);
+});
+
+test('Research is the eleventh Topic directly after Science and existing followed choices stay intact', () => {
+  assert.equal(TOPICS.length, 11);
+  assert.equal(TOPICS[1]?.id, 'science');
+  assert.equal(TOPICS[2]?.id, 'research');
+  assert.equal(TOPICS[2]?.name, 'Research');
+  assert.equal(TOPICS[2]?.index, 2);
+  assert.equal(TOPICS[10]?.index, 10);
+
+  const oldTen = TOPICS.filter((t) => t.id !== 'research').map((t) => t.id);
+  const map = new Map<string, string>([['p7.followed', JSON.stringify(oldTen)]]);
+  const storage: StorageLike = {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => {
+      map.set(k, v);
+    },
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+  const loaded = loadFollowed(storage);
+  assert.equal(loaded.length, 10);
+  assert.equal(loaded.includes('research'), false);
 });

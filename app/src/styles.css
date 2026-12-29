@@ -107,9 +107,10 @@ svg { display: block; flex: none; }
 .strip-labels { display: flex; margin-top: 6px; font-size: 0.75rem; color: var(--muted); }
 .strip-labels span { flex: 1; min-width: 0; }
 
-/* Topic filter */
+/* Topic filter & Score threshold */
 .filter { padding: 22px 0 18px; }
-.filter-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 var(--pad) 8px; font-size: 0.875rem; }
+.controls-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--pad) 8px; }
+.filter-head { display: flex; align-items: baseline; gap: 12px; font-size: 0.875rem; min-width: 0; }
 .filter-head h2 { font-size: 0.875rem; font-weight: 600; }
 .filter-head-right { display: flex; align-items: baseline; gap: 12px; }
 .filter-head p { color: var(--muted); }
@@ -120,10 +121,24 @@ svg { display: block; flex: none; }
 }
 .filter-reset:active { background: var(--rule); }
 .filter-toggle { display: none; }
+.threshold { display: flex; align-items: center; gap: 8px; flex: none; }
+.threshold-label { font-size: 0.875rem; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.threshold-select-wrap { position: relative; display: inline-flex; align-items: center; }
+.threshold-select {
+  appearance: none; -webkit-appearance: none;
+  min-height: 44px; min-width: 44px; padding: 0 34px 0 12px;
+  border: 1px solid var(--rule); border-radius: 10px;
+  background: var(--bg); color: var(--text);
+  font: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.25;
+  cursor: pointer;
+}
+.threshold-select:focus-visible { border-radius: 10px; }
+.threshold-select option { background: var(--bg); color: var(--text); }
+.threshold-select-wrap svg { position: absolute; right: 10px; color: var(--muted); pointer-events: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px var(--pad) 4px; }
 @media (min-width: 700px) {
   .filter { padding-bottom: 10px; }
-  .filter-head { padding-bottom: 6px; }
+  .controls-row { padding-bottom: 6px; }
   .chips-wrap { position: relative; }
   .chips-wrap::before,
   .chips-wrap::after {
@@ -161,6 +176,9 @@ svg { display: block; flex: none; }
 }
 @media (max-width: 699px) {
   .filter { padding: 6px 0; }
+  .controls-row { flex-direction: column; align-items: stretch; gap: 4px; padding: 0; }
+  .controls-row .threshold { justify-content: space-between; padding: 4px var(--pad) 4px; border-top: 1px solid var(--rule); }
+  .topic-threshold { justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--rule); }
   .filter-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .filter-head p, .filter-reset { display: none; }
   .filter-toggle {
@@ -314,6 +332,8 @@ svg { display: block; flex: none; }
 .page-head p { margin-top: 6px; font-size: 0.875rem; color: var(--muted); }
 .page-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .page-row p { margin: 0; }
+.topic-note { margin-top: 8px; font-size: 0.875rem; color: var(--muted); max-width: 60ch; }
+.topic-threshold { margin-top: 12px; }
 .follow {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
   border: 1px solid var(--rule); border-radius: 999px; font-size: 0.875rem; font-weight: 600;
@@ -653,7 +673,7 @@ svg { display: block; flex: none; }
   .headline[href]:hover, .topic-link:hover, .back:hover, .meta a:hover { text-decoration: underline; }
   .save:hover, .theme-btn:hover { background: color-mix(in oklch, var(--s-ink) 10%, transparent); }
   .top-link:hover { color: var(--text); background: color-mix(in oklch, var(--text) 6%, transparent); }
-  .chip:hover { border-color: var(--muted); }
+  .chip:hover, .threshold-select:hover { border-color: var(--muted); }
   .filter-reset:hover { background: color-mix(in oklch, var(--text) 6%, transparent); }
   .filter-toggle:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
   .run-digest-toggle:hover { background: color-mix(in oklch, var(--s-ink) 6%, transparent); }

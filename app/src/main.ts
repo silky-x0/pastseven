@@ -2,17 +2,21 @@ import './styles.css';
 import { fetchTodayBundle, fetchTopicBundle } from './data.ts';
 import { createIcon } from './icons.ts';
 import {
+  isValidThreshold,
   loadFollowed,
   loadSavedItems,
   loadTheme,
+  loadThreshold,
   loadVisit,
   saveFollowed,
   saveSavedItems,
   saveTheme,
+  saveThreshold,
   saveVisit,
 } from './storage.ts';
 import {
   buildTodayModel,
+  buildTopicModel,
   formatCountdown,
   formatRelativeAge,
   recordLoadedRun,
@@ -25,9 +29,11 @@ import {
   type MetaData,
   type Route,
   type ThemePreference,
+  type Threshold,
   type TodayData,
   type TodayModel,
   type TopicData,
+  type TopicDef,
   type TopicId,
 } from './types.ts';
 import {
@@ -40,7 +46,9 @@ import {
   renderLoadingView,
   renderNav,
   renderSavedView,
+  renderTopicBands,
   renderTopicView,
+  topicCountText,
   waitingCopy,
 } from './views.ts';
 
@@ -57,6 +65,7 @@ const desktopMQ = matchMedia('(min-width: 1024px)');
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 
 let themeOverride: ThemePreference = loadTheme();
+let threshold: Threshold = loadThreshold();
 let followed: TopicId[] = loadFollowed();
 let savedItems: ItemData[] = loadSavedItems();
 let visit = resolveVisit(loadVisit(), new Date());
@@ -273,10 +282,12 @@ function render(focusHeading: boolean): void {
   } else if (route.name === 'topic') {
     const cached = topicCache.get(route.topic.id);
     if (cached) {
+      const model = buildTopicModel(cached.meta, cached.data, threshold, now);
       viewEl.appendChild(
-        renderTopicView(route.topic, cached.meta, cached.data, {
+        renderTopicView(route.topic, model, {
           followedIds: followedSet(),
           savedIds: savedSet(),
+          threshold,
           digestOpenState,
           now,
           offline: cached.offline,
@@ -296,6 +307,8 @@ function render(focusHeading: boolean): void {
         now,
         visit.previousVisitAt,
         visit.previousSeenRunAt,
+        undefined,
+        threshold,
       );
       lastModel = model;
       const open = effectiveYdayOpen(model);
@@ -303,6 +316,7 @@ function render(focusHeading: boolean): void {
         renderHomeView(model, {
           followedIds: followedSet(),
           savedIds: savedSet(),
+          threshold,
           ydayOpen: open,
           topicsOpen,
           desktop: desktopMQ.matches,
@@ -342,6 +356,8 @@ function refreshHomeBandsOnly(): void {
     now,
     visit.previousVisitAt,
     visit.previousSeenRunAt,
+    undefined,
+    threshold,
   );
   lastModel = model;
   const open = effectiveYdayOpen(model);
@@ -353,8 +369,31 @@ function refreshHomeBandsOnly(): void {
       renderHomeBands(model, {
         followedIds: followedSet(),
         savedIds: savedSet(),
+        threshold,
         ydayOpen: open,
         desktop: desktopMQ.matches,
+        now,
+      }),
+    );
+  }
+}
+
+function refreshTopicContentOnly(topic: TopicDef): void {
+  const cached = topicCache.get(topic.id);
+  if (!cached) return;
+  const now = new Date();
+  const model = buildTopicModel(cached.meta, cached.data, threshold, now);
+  const countEl = document.getElementById('topic-count');
+  if (countEl) {
+    countEl.textContent = topicCountText(model.visibleCount, threshold);
+  }
+  const bandsEl = document.getElementById('topic-bands');
+  if (bandsEl) {
+    bandsEl.replaceChildren(
+      renderTopicBands(topic, model, {
+        savedIds: savedSet(),
+        threshold,
+        digestOpenState,
         now,
       }),
     );
@@ -373,6 +412,8 @@ function refreshLiveClock(): void {
       now,
       visit.previousVisitAt,
       visit.previousSeenRunAt,
+      undefined,
+      threshold,
     );
     const dayChanged = lastModel !== null && lastModel.todayKey !== model.todayKey;
     const waitingStateChanged =
@@ -658,6 +699,21 @@ document.addEventListener('click', (event) => {
     else if (route.name === 'topic') topicFailed.delete(route.topic.id);
     render(false);
     void loadCurrentRoute({ force: true });
+  }
+});
+
+document.addEventListener('change', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLSelectElement) || !target.hasAttribute('data-threshold')) return;
+  const parsed = Number(target.value);
+  if (!isValidThreshold(parsed) || parsed === threshold) return;
+  threshold = parsed;
+  saveThreshold(threshold);
+  const route = parseRoute();
+  if (route.name === 'home') {
+    refreshHomeBandsOnly();
+  } else if (route.name === 'topic') {
+    refreshTopicContentOnly(route.topic);
   }
 });
 

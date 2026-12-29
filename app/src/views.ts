@@ -1,23 +1,24 @@
 import { createIcon } from './icons.ts';
 import {
-  dayLabelFor,
   formatCountdown,
-  formatHHMM,
   formatRelativeAge,
   safeHttpUrl,
   skyForIso,
+  dayLabelFor,
+  formatHHMM,
 } from './time.ts';
 import {
+  THRESHOLD_OPTIONS,
   TOPIC_MAP,
   TOPICS,
   type ItemData,
-  type MetaData,
   type Route,
+  type Threshold,
   type TodayModel,
   type TodayRunEntry,
-  type TopicData,
   type TopicDef,
   type TopicId,
+  type TopicModel,
 } from './types.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -145,11 +146,40 @@ export function waitingCopy(
   };
 }
 
+export function topicCountText(visibleCount: number, threshold: Threshold): string {
+  const base = `${plural(visibleCount, 'Item')} scoring ${threshold} or more, last 30 days`;
+  return threshold < 7 ? `${base} (below 7 kept for 7 days)` : base;
+}
+
+function renderThresholdControl(threshold: Threshold, extraClass?: string): HTMLElement {
+  const wrap = el('div', extraClass ? `threshold ${extraClass}` : 'threshold');
+  const label = el('label', 'threshold-label', 'Show');
+  label.htmlFor = 'threshold-select';
+  wrap.appendChild(label);
+
+  const selectWrap = el('span', 'threshold-select-wrap');
+  const select = el('select', 'threshold-select num');
+  select.id = 'threshold-select';
+  select.dataset.threshold = '';
+  select.dataset.focusKey = 'threshold';
+  for (const value of THRESHOLD_OPTIONS) {
+    const opt = el('option', undefined, `Score ${value} and up`);
+    opt.value = String(value);
+    opt.selected = value === threshold;
+    select.appendChild(opt);
+  }
+  selectWrap.appendChild(select);
+  selectWrap.appendChild(createIcon('down', 16));
+  wrap.appendChild(selectWrap);
+  return wrap;
+}
+
 function renderRunBand(
   run: TodayRunEntry,
   opts: {
     now: Date;
     savedIds: ReadonlySet<string>;
+    threshold: Threshold;
     group?: boolean;
     feed?: boolean;
     small?: boolean;
@@ -207,12 +237,42 @@ function renderRunBand(
   head.appendChild(dataP);
   section.appendChild(head);
 
+  if (opts.feed && opts.digest) {
+    const open = Boolean(opts.digestOpen);
+    const panelId = opts.digestPanelId ?? `digest-${run.iso.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+    const wrap = el('div', `run-digest${open ? ' open' : ''}`);
+    const dh = heading(level + 1);
+    const btn = el('button', 'run-digest-toggle');
+    btn.type = 'button';
+    btn.dataset.digestToggle = opts.digestKey ?? '';
+    btn.dataset.focusKey = `digest:${opts.digestKey ?? run.iso}`;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-controls', panelId);
+    btn.appendChild(el('span', 'run-digest-label', 'Digest'));
+    btn.appendChild(el('span', 'run-digest-meta', 'Scores 7 and up'));
+    btn.appendChild(createIcon('down', 18));
+    dh.appendChild(btn);
+    wrap.appendChild(dh);
+
+    const collapse = el('div', 'run-digest-collapse');
+    collapse.id = panelId;
+    const inner = el('div');
+    inner.appendChild(el('p', 'run-digest-body', opts.digest));
+    collapse.appendChild(inner);
+    wrap.appendChild(collapse);
+    section.appendChild(wrap);
+  }
+
   if (!run.items.length) {
     const msg =
-      opts.emptyNote ??
-      (opts.feed
-        ? 'No new Items for this Topic in this Run, so there is no Digest.'
-        : 'No Items from your Followed Topics in this Run.');
+      run.hiddenByThreshold > 0
+        ? `No Items at ${opts.threshold} or more. Lower the Score to see ${run.hiddenByThreshold}.`
+        : (opts.emptyNote ??
+          (opts.feed
+            ? opts.digest
+              ? 'No Items for this Topic in this Run.'
+              : 'No new Items for this Topic in this Run, so there is no Digest.'
+            : 'No Items from your Followed Topics in this Run.'));
     section.appendChild(el('p', opts.feed ? 'band-note run-empty-note' : 'band-note is-padded', msg));
     return section;
   }
@@ -242,32 +302,6 @@ function renderRunBand(
     }
     section.appendChild(groupsWrap);
     return section;
-  }
-
-  if (opts.feed && opts.digest && run.items.length >= 2) {
-    const open = Boolean(opts.digestOpen);
-    const panelId = opts.digestPanelId ?? `digest-${run.iso.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-    const wrap = el('div', `run-digest${open ? ' open' : ''}`);
-    const dh = heading(level + 1);
-    const btn = el('button', 'run-digest-toggle');
-    btn.type = 'button';
-    btn.dataset.digestToggle = opts.digestKey ?? '';
-    btn.dataset.focusKey = `digest:${opts.digestKey ?? run.iso}`;
-    btn.setAttribute('aria-expanded', String(open));
-    btn.setAttribute('aria-controls', panelId);
-    btn.appendChild(el('span', 'run-digest-label', 'Digest'));
-    btn.appendChild(el('span', 'run-digest-meta', plural(run.items.length, 'Item')));
-    btn.appendChild(createIcon('down', 18));
-    dh.appendChild(btn);
-    wrap.appendChild(dh);
-
-    const collapse = el('div', 'run-digest-collapse');
-    collapse.id = panelId;
-    const inner = el('div');
-    inner.appendChild(el('p', 'run-digest-body', opts.digest));
-    collapse.appendChild(inner);
-    wrap.appendChild(collapse);
-    section.appendChild(wrap);
   }
 
   const ul = el('ul', opts.feed ? 'feed-items' : undefined);
@@ -301,6 +335,7 @@ function renderPreviousDisclosure(
   model: TodayModel,
   open: boolean,
   savedIds: ReadonlySet<string>,
+  threshold: Threshold,
   now: Date,
 ): HTMLElement | null {
   if (!model.previousDay) return null;
@@ -329,6 +364,7 @@ function renderPreviousDisclosure(
       renderRunBand(run, {
         now,
         savedIds,
+        threshold,
         group: true,
         level: 3,
         small: true,
@@ -471,6 +507,7 @@ export function renderHomeBands(
   opts: {
     followedIds: ReadonlySet<TopicId>;
     savedIds: ReadonlySet<string>;
+    threshold: Threshold;
     ydayOpen: boolean;
     desktop: boolean;
     now: Date;
@@ -484,7 +521,7 @@ export function renderHomeBands(
       el(
         'p',
         undefined,
-        'Every Topic is switched off, so there is nothing to show. Turn a Topic back on above, or follow all ten.',
+        'Every Topic is switched off, so there is nothing to show. Turn a Topic back on above, or follow all eleven.',
       ),
     );
     const btn = el('button', 'btn', 'Follow all Topics');
@@ -524,13 +561,13 @@ export function renderHomeBands(
       (model.noRunsToday ? ' is-no-runs-today' : ''),
   );
 
-  const prevEl = renderPreviousDisclosure(model, opts.ydayOpen, opts.savedIds, opts.now);
+  const prevEl = renderPreviousDisclosure(model, opts.ydayOpen, opts.savedIds, opts.threshold, opts.now);
   const runEls = model.runs.map((run) =>
-    renderRunBand(run, { now: opts.now, savedIds: opts.savedIds, group: true }),
+    renderRunBand(run, { now: opts.now, savedIds: opts.savedIds, threshold: opts.threshold, group: true }),
   );
   const hereEl = model.showHere ? renderHereMarker(model) : null;
   const waitingEl = model.waitingRun
-    ? renderRunBand(model.waitingRun, { now: opts.now, savedIds: opts.savedIds })
+    ? renderRunBand(model.waitingRun, { now: opts.now, savedIds: opts.savedIds, threshold: opts.threshold })
     : null;
 
   // Match DOM and keyboard tab order to visual order on both sides of 1024px.
@@ -561,7 +598,11 @@ export function renderHomeBands(
   const endSpan = el('span');
   endSpan.appendChild(el('strong', undefined, 'That\u2019s today.'));
   endSpan.appendChild(
-    document.createTextNode(' Older Items stay in each Topic\u2019s Feed for 30 days.'),
+    document.createTextNode(
+      opts.threshold < 7
+        ? ' Older Items stay in each Topic\u2019s Feed for 30 days (7 days if below 7).'
+        : ' Older Items stay in each Topic\u2019s Feed for 30 days.',
+    ),
   );
   end.appendChild(endSpan);
   frag.appendChild(end);
@@ -573,6 +614,7 @@ export function renderHomeView(
   opts: {
     followedIds: ReadonlySet<TopicId>;
     savedIds: ReadonlySet<string>;
+    threshold: Threshold;
     ydayOpen: boolean;
     topicsOpen: boolean;
     desktop: boolean;
@@ -614,10 +656,10 @@ export function renderHomeView(
   home.appendChild(today);
 
   const countText = `${opts.followedIds.size} of ${TOPICS.length}`;
-  const filter = el('div', `filter${opts.topicsOpen ? ' open' : ''}`);
-  filter.setAttribute('role', 'group');
-  filter.setAttribute('aria-labelledby', 'filter-h');
+  const filter = el('section', `filter${opts.topicsOpen ? ' open' : ''}`);
+  filter.setAttribute('aria-label', 'Filters');
 
+  const controlsRow = el('div', 'controls-row');
   const fHead = el('div', 'filter-head');
   const fTitle = el('h2', undefined, 'Followed Topics');
   fTitle.id = 'filter-h';
@@ -631,7 +673,7 @@ export function renderHomeView(
   fHeadRight.appendChild(fCount);
   fHead.appendChild(fTitle);
   fHead.appendChild(fHeadRight);
-  filter.appendChild(fHead);
+  controlsRow.appendChild(fHead);
 
   const fToggle = el('button', 'filter-toggle');
   fToggle.type = 'button';
@@ -649,12 +691,17 @@ export function renderHomeView(
   fToggle.appendChild(fDot);
   fToggle.appendChild(fAction);
   fToggle.appendChild(createIcon('down', 18));
-  filter.appendChild(fToggle);
+  controlsRow.appendChild(fToggle);
+
+  controlsRow.appendChild(renderThresholdControl(opts.threshold));
+  filter.appendChild(controlsRow);
 
   const fCollapse = el('div', 'filter-collapse');
   const fInner = el('div', 'chips-wrap');
   const chips = el('div', 'chips');
   chips.id = 'chips';
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-labelledby', 'filter-h');
   chips.appendChild(renderChips(opts.followedIds));
   fInner.appendChild(chips);
   fCollapse.appendChild(fInner);
@@ -667,6 +714,7 @@ export function renderHomeView(
     renderHomeBands(model, {
       followedIds: opts.followedIds,
       savedIds: opts.savedIds,
+      threshold: opts.threshold,
       ydayOpen: opts.ydayOpen,
       desktop: opts.desktop,
       now: opts.now,
@@ -676,13 +724,96 @@ export function renderHomeView(
   return home;
 }
 
+export function renderTopicBands(
+  topic: TopicDef,
+  model: TopicModel,
+  opts: {
+    savedIds: ReadonlySet<string>;
+    threshold: Threshold;
+    digestOpenState: ReadonlyMap<string, boolean>;
+    now: Date;
+  },
+): DocumentFragment {
+  const frag = document.createDocumentFragment();
+  let openedFirstDigest = false;
+  for (const run of model.runs) {
+    const runEntry: TodayRunEntry = {
+      key: run.key,
+      iso: run.iso,
+      ms: run.ms,
+      hhmm: run.hhmm,
+      sky: run.sky,
+      dayLabel: run.dayLabel,
+      isToday: run.isToday,
+      isWaiting: false,
+      waitingState: null,
+      seen: false,
+      items: run.items,
+      hiddenByThreshold: run.hiddenByThreshold,
+    };
+    const digest = run.digest;
+    const digestKey = `${topic.id}:${run.iso}`;
+    let digestOpen = false;
+    if (digest) {
+      if (opts.digestOpenState.has(digestKey)) {
+        digestOpen = Boolean(opts.digestOpenState.get(digestKey));
+      } else if (!openedFirstDigest) {
+        digestOpen = true;
+      }
+      if (!openedFirstDigest) openedFirstDigest = true;
+    }
+
+    const emptyNote =
+      digest !== null
+        ? 'No Items for this Topic in this Run.'
+        : model.rawCount === 0
+          ? `No Items for ${topic.name} in this Run or the last 30 days, so there is no Digest.`
+          : 'No new Items for this Topic in this Run, so there is no Digest.';
+
+    frag.appendChild(
+      renderRunBand(runEntry, {
+        now: opts.now,
+        savedIds: opts.savedIds,
+        threshold: opts.threshold,
+        feed: true,
+        small: true,
+        digest,
+        digestOpen,
+        digestKey,
+        emptyNote,
+      }),
+    );
+  }
+
+  const end = el('p', 'end');
+  end.appendChild(createIcon('end', 20));
+  const endSpan = el('span');
+  endSpan.appendChild(
+    el(
+      'strong',
+      undefined,
+      `That\u2019s every Item scoring ${opts.threshold} or more for ${topic.name} in the last 30 days.`,
+    ),
+  );
+  endSpan.appendChild(
+    document.createTextNode(
+      opts.threshold < 7
+        ? ` Items below 7 are kept for 7 days. Nothing below ${opts.threshold}.`
+        : ` Nothing older, nothing below ${opts.threshold}.`,
+    ),
+  );
+  end.appendChild(endSpan);
+  frag.appendChild(end);
+  return frag;
+}
+
 export function renderTopicView(
   topic: TopicDef,
-  meta: MetaData,
-  data: TopicData,
+  model: TopicModel,
   opts: {
     followedIds: ReadonlySet<TopicId>;
     savedIds: ReadonlySet<string>;
+    threshold: Threshold;
     digestOpenState: ReadonlyMap<string, boolean>;
     now: Date;
     offline: boolean;
@@ -705,9 +836,9 @@ export function renderTopicView(
   head.appendChild(h1);
 
   const pageRow = el('div', 'page-row');
-  pageRow.appendChild(
-    el('p', undefined, `${plural(data.items.length, 'Item')} scoring 7.0 or more, last 30 days`),
-  );
+  const countP = el('p', undefined, topicCountText(model.visibleCount, opts.threshold));
+  countP.id = 'topic-count';
+  pageRow.appendChild(countP);
   const followBtn = el('button', 'follow');
   followBtn.type = 'button';
   followBtn.dataset.follow = topic.id;
@@ -717,6 +848,14 @@ export function renderTopicView(
   followBtn.appendChild(document.createTextNode('Follow'));
   pageRow.appendChild(followBtn);
   head.appendChild(pageRow);
+
+  if (topic.id === 'research') {
+    head.appendChild(
+      el('p', 'topic-note', 'Preprints from arXiv. These papers have not been peer reviewed.'),
+    );
+  }
+
+  head.appendChild(renderThresholdControl(opts.threshold, 'topic-threshold'));
 
   if (opts.offline) {
     const off = el('p', 'status-note');
@@ -729,97 +868,17 @@ export function renderTopicView(
   }
   wrap.appendChild(head);
 
-  const byRun = new Map<string, { ms: number; items: ItemData[] }>();
-  for (const item of data.items) {
-    const ms = Date.parse(item.runAt);
-    if (!Number.isFinite(ms)) continue;
-    const key = new Date(ms).toISOString();
-    let bucket = byRun.get(key);
-    if (!bucket) {
-      bucket = { ms, items: [] };
-      byRun.set(key, bucket);
-    }
-    bucket.items.push(item);
-  }
-
-  // Always include the newest Run even when this Topic has no Items in it.
-  const latestMs = Date.parse(meta.lastRun);
-  if (Number.isFinite(latestMs)) {
-    const latestKey = new Date(latestMs).toISOString();
-    if (!byRun.has(latestKey)) {
-      byRun.set(latestKey, { ms: latestMs, items: [] });
-    }
-  }
-
-  const digestByRun = new Map<string, string>();
-  for (const d of data.digests) {
-    const ms = Date.parse(d.runAt);
-    if (!Number.isFinite(ms)) continue;
-    digestByRun.set(new Date(ms).toISOString(), d.text);
-  }
-
-  const runKeys = [...byRun.entries()].sort((a, b) => b[1].ms - a[1].ms);
-  let openedFirstDigest = false;
-  for (const [iso, bucket] of runKeys) {
-    const d = new Date(bucket.ms);
-    const day = dayLabelFor(iso, opts.now);
-    const runEntry: TodayRunEntry = {
-      key: iso,
-      iso,
-      ms: bucket.ms,
-      hhmm: formatHHMM(d),
-      sky: skyForIso(iso),
-      dayLabel: day.label,
-      isToday: day.isToday,
-      isWaiting: false,
-      waitingState: null,
-      seen: false,
-      items: bucket.items,
-    };
-    const digest = bucket.items.length >= 2 ? (digestByRun.get(iso) ?? null) : null;
-    const digestKey = `${topic.id}:${iso}`;
-    let digestOpen = false;
-    if (digest) {
-      if (opts.digestOpenState.has(digestKey)) {
-        digestOpen = Boolean(opts.digestOpenState.get(digestKey));
-      } else if (!openedFirstDigest) {
-        digestOpen = true;
-      }
-      if (!openedFirstDigest) openedFirstDigest = true;
-    }
-
-    const emptyNote =
-      data.items.length === 0
-        ? `No Items for ${topic.name} in this Run or the last 30 days, so there is no Digest.`
-        : 'No new Items for this Topic in this Run, so there is no Digest.';
-
-    wrap.appendChild(
-      renderRunBand(runEntry, {
-        now: opts.now,
-        savedIds: opts.savedIds,
-        feed: true,
-        small: true,
-        digest,
-        digestOpen,
-        digestKey,
-        emptyNote,
-      }),
-    );
-  }
-
-  const end = el('p', 'end');
-  end.appendChild(createIcon('end', 20));
-  const endSpan = el('span');
-  endSpan.appendChild(
-    el(
-      'strong',
-      undefined,
-      `That\u2019s every Item scoring 7.0 or more for ${topic.name} in the last 30 days.`,
-    ),
+  const bands = el('div');
+  bands.id = 'topic-bands';
+  bands.appendChild(
+    renderTopicBands(topic, model, {
+      savedIds: opts.savedIds,
+      threshold: opts.threshold,
+      digestOpenState: opts.digestOpenState,
+      now: opts.now,
+    }),
   );
-  endSpan.appendChild(document.createTextNode(' Nothing older, nothing below 7.0.'));
-  end.appendChild(endSpan);
-  wrap.appendChild(end);
+  wrap.appendChild(bands);
   return wrap;
 }
 

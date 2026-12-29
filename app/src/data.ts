@@ -97,11 +97,20 @@ async function cacheResponseText(url: string, text: string): Promise<void> {
   }
 }
 
+class HttpStatusError extends Error {
+  readonly status: number;
+
+  constructor(status: number, path: string) {
+    super(`HTTP ${status} loading ${path}`);
+    this.status = status;
+  }
+}
+
 async function fetchJsonText(path: string): Promise<{ text: string; offline: boolean }> {
   const url = `${DATA_BASE_URL}${path}`;
   const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status} loading ${path}`);
+    throw new HttpStatusError(res.status, path);
   }
   const text = await res.text();
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -136,11 +145,28 @@ export async function fetchTopicBundle(
 ): Promise<FetchResult<{ meta: MetaData; topic: TopicData }>> {
   const [metaRes, topicRes] = await Promise.all([
     fetchJsonText('meta.json'),
-    fetchJsonText(`topics/${encodeURIComponent(topicId)}.json`),
+    fetchJsonText(`topics/${encodeURIComponent(topicId)}.json`).catch((err: unknown) => {
+      // A newly added Topic has no JSON file until the next Run publishes one.
+      if (err instanceof HttpStatusError && err.status === 404) {
+        return null;
+      }
+      throw err;
+    }),
   ]);
   const meta = parseMeta(JSON.parse(metaRes.text));
+  if (!meta) {
+    throw new Error('Published Topic data has an unexpected format.');
+  }
+  if (topicRes === null) {
+    return {
+      data: { meta, topic: { topic: topicId, items: [], digests: [] } },
+      signature: `${metaRes.text}\n404`,
+      fetchedAt: Date.now(),
+      offline: metaRes.offline,
+    };
+  }
   const topic = parseTopic(JSON.parse(topicRes.text), topicId);
-  if (!meta || !topic) {
+  if (!topic) {
     throw new Error('Published Topic data has an unexpected format.');
   }
   return {
