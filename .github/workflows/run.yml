@@ -3,7 +3,7 @@ name: Run
 on:
   schedule:
     # Cron cannot read RUN_EVERY_HOURS, so start hourly and let the gate skip finished slots.
-    - cron: "17 * * * *"
+    - cron: "11 * * * *"
   workflow_dispatch:
 
 permissions:
