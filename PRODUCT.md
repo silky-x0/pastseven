@@ -39,7 +39,7 @@ Past Seven is a free, public, English-only news reader with eleven shared Topics
 - Culture, Entertainment & Lifestyle
 - Research (new research papers)
 
-Each Run gathers from public Sources that need no login. AI gives each Item a Score from 0 to 10 for how much it is worth knowing about, by the same standard in every news Topic. Items scoring 4.0 or more are published, and each Reader sees those at or above their own Threshold (7.0 by default). At the default that is about 2 to 5 Stories per Topic per Run, fewer when a Topic is quiet. A Run publishes at most two Items per Story in a Topic. Each Run writes one Digest for every Topic with at least 2 new Items scoring 7.0 or more.
+Each Run gathers from public Sources that need no login. AI gives each Item a Score from 0 to 10 for how much it is worth knowing about, by the same standard in every news Topic. Items scoring 4.0 or more are published, and each Reader sees those at or above their own Threshold (7.0 by default). At the default that is about 2 to 5 Stories per Topic per Run, fewer when a Topic is quiet. A Run publishes at most two Items per Story, whatever their Topics. Each Run writes one Digest for every Topic with at least 2 new Items scoring 7.0 or more.
 
 ## Positioning
 

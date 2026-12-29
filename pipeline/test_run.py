@@ -16,6 +16,14 @@ SLOT = "2026-01-31T08:00:00Z"
 PROMPTS = (run.NEWS_PROMPT, run.PAPERS_PROMPT, run.STORIES_PROMPT, run.DIGEST_PROMPT)
 
 
+def answer(reply):
+    if isinstance(reply, list):
+        reply = reply.pop(0)
+    if isinstance(reply, Exception):
+        raise reply
+    return reply
+
+
 class FakeAI:
     def __init__(self):
         self.scores = {}
@@ -33,14 +41,10 @@ class FakeAI:
         self.prompts.append(system)
         if system == run.STORIES_PROMPT:
             self.stories.append(json.loads(user))
-            if isinstance(self.stories_reply, Exception):
-                raise self.stories_reply
-            return self.stories_reply
+            return answer(self.stories_reply)
         if system == run.DIGEST_PROMPT:
             self.digests.append(json.loads(user))
-            if isinstance(self.digest_reply, Exception):
-                raise self.digest_reply
-            return self.digest_reply or json.dumps({"digest": f"Digest of {len(self.digests[-1])}"})
+            return answer(self.digest_reply) or json.dumps({"digest": f"Digest of {len(self.digests[-1])}"})
         group = json.loads(user)
         self.groups.append(group)
         titles = [i["title"] for i in group]
@@ -80,7 +84,8 @@ def paper(name, **fields):
 
 @pytest.fixture
 def pipeline(tmp_path, monkeypatch):
-    monkeypatch.setattr(run.score_group.retry, "wait", wait_none())
+    for call in (run.score_group, run.cap_stories, run.write_digest):
+        monkeypatch.setattr(call.retry, "wait", wait_none())
     config = Config.model_validate({
         "ai": {"provider": "openai", "model": "fake", "api_key_env": "UNUSED"}, "sources": {},
     })
@@ -299,12 +304,16 @@ def from_sources(*names):
     return [news(t, metadata={"feed_name": name}) for t, name in zip("abcdef", names)]
 
 
+def grouped(*stories):
+    return json.dumps({"stories": [{"event": "Event", "items": items} for items in stories]})
+
+
 @pytest.mark.parametrize(("scores", "names", "stories", "kept"), [
     ([9, 8.5, 8, 7.5, 7], "XXYZX", [[3, 1, 0, 2]], "ace"),
     ([8, 8, 8, 8], "XYZX", [[3, 2, 1, 0]], "ab"),
     ([9, 8, 7], "XXX", [[0, 1]], "ac"),
     ([9, 8, 7], "XYZ", [], "abc"),
-    ([9, 8, 8, 7], "XXYY", [[0, 1], [2, 3]], "ac"),
+    ([9, 8, 8, 7], "XXYY", [[0, 2], [1, 3]], "ac"),
     ([9, 8, 7], "XXX", [[0, 1], [1, 2]], "ac"),
     ([9, 5, 4], "XYZ", [[0, 1, 2]], "ab"),
     ([9, 8, 7], "XXX", [[0, True, "1", 1.0, None, [1], -1, 3], []], "abc"),
@@ -313,7 +322,7 @@ def test_story_keeps_its_two_best_items_from_different_sources(
     pipeline, scores, names, stories, kept
 ):
     pipeline.ai.scores = dict(zip("abcdef", scores))
-    pipeline.ai.stories_reply = json.dumps({"stories": stories})
+    pipeline.ai.stories_reply = grouped(*stories)
     pipeline.run(*from_sources(*names))
     assert pipeline.titles() == list(kept)
     high = [title for title in kept if pipeline.ai.scores[title] >= 7]
@@ -322,44 +331,95 @@ def test_story_keeps_its_two_best_items_from_different_sources(
 
 
 def test_items_dropped_from_a_story_do_not_come_back(pipeline):
-    pipeline.ai.stories_reply = '{"stories": [[0, 1]]}'
+    pipeline.ai.stories_reply = grouped([0, 1])
     pipeline.run(*from_sources("X", "X"))
     pipeline.run(*from_sources("X", "X"), now=NOW + timedelta(hours=8))
     assert sorted(pipeline.ai.scored) == ["a", "b"] and pipeline.titles() == ["a"]
 
 
 def test_items_cut_from_a_story_are_printed_on_one_line(pipeline, capsys):
-    pipeline.ai.stories_reply = '{"stories": [[0, 1, 2]]}'
+    pipeline.ai.stories_reply = grouped([0, 1, 2])
     a, b, c, d = from_sources("X", "Y", "Z\n::error::z", "X")
     c.title = "c\n::error::x\r\n##[error]y"
     pipeline.ai.scores = {"a": 9, "b": 8, c.title: 7.5, "d": 7}
     pipeline.run(a, b, c, d)
     lines = capsys.readouterr().out.splitlines()
     assert [line for line in lines if "error" in line] == [
-        "cut from science: 7.5 Z ::error::z: c ::error::x # [error]y (kept: a | b)"
+        "cut from science: 7.5 Z ::error::z: c ::error::x # [error]y (kept: a | b) (event: Event)"
     ]
     assert pipeline.titles() == ["a", "b", "d"]
 
 
-def test_only_our_own_prompts_are_sent(pipeline):
-    pipeline.ai.topics = {"c": "sports"}
-    pipeline.run(news("a"), news("b"), news("c"), paper("p"))
-    assert pipeline.ai.stories == [
-        [{"n": 0, "title": "a", "summary": "About a"}, {"n": 1, "title": "b", "summary": "About b"}]
+def test_event_name_cannot_inject_a_github_command(pipeline, capsys):
+    event = "e\n::error::x\r\n##\ud800[error]y"
+    pipeline.ai.stories_reply = json.dumps({"stories": [{"event": event, "items": [0, 1]}]})
+    pipeline.run(*from_sources("X", "X"))
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if "error" in line] == [
+        "cut from science: 8 X: b (kept: a) (event: e ::error::x # [error]y)"
     ]
+
+
+def test_story_counts_across_topics(pipeline, capsys):
+    pipeline.ai.scores = {"a": 9, "b": 8, "c": 7}
+    pipeline.ai.topics = {"a": "sports", "c": "health"}
+    pipeline.ai.stories_reply = grouped([0, 1, 2])
+    pipeline.run(*from_sources("X", "Y", "Z"))
+    assert pipeline.titles("today.json") == ["a", "b"]
+    assert pipeline.titles("topics/sports.json") == ["a"] and pipeline.titles() == ["b"]
+    assert pipeline.titles("topics/health.json") == []
+    assert "cut from health: 7 Z: c (kept: a | b)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bad", [
+    1, None, "x", [0, 2], {}, {"items": [0, 2]}, {"event": None, "items": [0, 2]},
+    {"event": " ", "items": [0, 2]}, {"event": "\ud800", "items": [0, 2]}, {"event": "Event"},
+    {"event": "Event", "items": None}, {"event": "Event", "items": {"0": 2}},
+])
+def test_malformed_story_does_not_lose_the_others(pipeline, capsys, bad):
+    good = {"event": "Event", "items": [0, 1]}
+    pipeline.ai.stories_reply = json.dumps({"stories": [bad, good]})
+    pipeline.run(*from_sources("X", "X", "X"))
+    assert pipeline.titles() == ["a", "c"]
+    assert "Stories failed" not in capsys.readouterr().err
+
+
+def test_one_story_call_gets_only_topic_and_title_of_all_topics_mixed(pipeline):
+    pipeline.ai.topics = {"c": "sports"}
+    pipeline.ai.scores = {"low": 3.9}
+    pipeline.run(news("a"), news("b"), news("c"), news("low"), paper("p"))
+    assert pipeline.ai.stories == [[
+        {"n": 0, "topic": "science", "title": "a"}, {"n": 1, "topic": "research", "title": "p"},
+        {"n": 2, "topic": "science", "title": "b"}, {"n": 3, "topic": "sports", "title": "c"},
+    ]]
+
+
+def test_only_our_own_prompts_are_sent(pipeline):
+    pipeline.run(news("a"), news("b"), paper("p"))
     assert set(pipeline.ai.prompts) == set(PROMPTS)
 
 
 @pytest.mark.parametrize("reply", [
     RuntimeError("down"), AIProviderUnavailableError("signed out"), "Plain text", "[[0, 1]]",
-    '{"groups": [[0, 1]]}', '{"stories": null}', '{"stories": {"0": [0, 1]}}',
-    '{"stories": [0, 1]}', '{"stories": [[0, 1], 2]}',
+    '{"groups": [[0, 1]]}', '{"stories": null}', '{"stories": {"event": "Event", "items": [0, 1]}}',
 ])
 def test_stories_failure_publishes_everything(pipeline, capsys, reply):
     pipeline.ai.stories_reply = reply
+    pipeline.ai.topics = {"c": "sports"}
     pipeline.run(news("a"), news("b"), news("c"))
-    assert pipeline.titles() == ["a", "b", "c"]
-    assert "Stories failed for science" in capsys.readouterr().err
+    assert pipeline.titles("today.json") == ["a", "b", "c"]
+    assert capsys.readouterr().err.count("Stories failed") == 1
+    assert len(pipeline.ai.stories) == (1 if isinstance(reply, AIProviderUnavailableError) else 3)
+
+
+def test_broken_answers_are_retried(pipeline, capsys):
+    pipeline.ai.stories_reply = ["Plain text", RuntimeError("down"), grouped([0, 1])]
+    pipeline.ai.digest_reply = ["Plain text", RuntimeError("down"), '{"digest": "Good"}']
+    pipeline.run(*from_sources("X", "X", "X"))
+    assert pipeline.titles() == ["a", "c"]
+    assert pipeline.read("topics/science.json")["digests"] == [{"runAt": SLOT, "text": "Good"}]
+    printed = capsys.readouterr()
+    assert "failed" not in printed.err and printed.out.count("cut from") == 1
 
 
 def test_digest_needs_two_items(pipeline):
@@ -424,13 +484,16 @@ def test_low_items_stay_seven_days_and_are_not_scored_again(pipeline):
 
 
 @pytest.mark.parametrize("reply", [
-    RuntimeError("down"), "Plain text", "[]", '{"text": "x"}', '{"digest": " "}', '{"digest": ["x"]}',
+    RuntimeError("down"), AIProviderUnavailableError("signed out"), "Plain text", "[]",
+    '{"text": "x"}', '{"digest": " "}', '{"digest": ["x"]}',
 ])
-def test_digest_failure_still_publishes_items(pipeline, reply):
+def test_digest_failure_still_publishes_items(pipeline, capsys, reply):
     pipeline.ai.digest_reply = reply
     pipeline.run(news("a"), news("b"))
     assert len(pipeline.titles()) == 2
     assert pipeline.read("topics/science.json")["digests"] == []
+    assert capsys.readouterr().err.count("Digest failed for science") == 1
+    assert len(pipeline.ai.digests) == (1 if isinstance(reply, AIProviderUnavailableError) else 3)
 
 
 @pytest.mark.parametrize("name", ["topics/science.json", "state/seen.json"])

@@ -19,7 +19,7 @@ One piece of news or one research paper as shown to Readers: a headline, a short
 _Avoid_: article, post, entry, story
 
 **Story**:
-One event or development that several Items may report. Whatever their Scores, a Run publishes at most two Items per Story in a Topic.
+One event or development that several Items may report. Whatever their Scores, a Run publishes at most two Items per Story.
 _Avoid_: event, cluster, duplicate
 
 **Score**:

@@ -111,13 +111,16 @@ def newest_first(items):
 
 
 # The same retries Horizon gives its own scoring calls.
-@retry(
+retry_ai = retry(
     retry=retry_if_exception_type(Exception)
     & retry_if_not_exception_type(AIProviderUnavailableError),
     stop=stop_after_attempt(3),
     wait=wait_exponential(min=2, max=10),
     reraise=True,
 )
+
+
+@retry_ai
 async def score_group(client, items):
     papers = is_paper(items[0])
     group = [
@@ -182,17 +185,24 @@ async def score_items(client, items, concurrency):
     return ratings
 
 
+@retry_ai
 async def cap_stories(client, items):
-    news = [{"n": n, "title": i["title"], "summary": i["summary"]} for n, i in enumerate(items)]
+    news = [{"n": n, "topic": i["topic"], "title": i["title"]} for n, i in enumerate(items)]
     answer = parse_json_response(
         await client.complete(system=STORIES_PROMPT, user=json.dumps(news, ensure_ascii=False))
     )
     stories = answer.get("stories") if answer else None
-    if not isinstance(stories, list) or not all(isinstance(s, list) for s in stories):
+    if not isinstance(stories, list):
         raise ValueError("no list of stories in the AI response")
     grouped, dropped = set(), set()
     for story in stories:
-        members = {n for n in story if type(n) is int and 0 <= n < len(items)} - grouped
+        if not isinstance(story, dict):
+            continue
+        event, numbers = story.get("event"), story.get("items")
+        event = isinstance(event, str) and event.encode(errors="ignore").decode().strip()
+        if not event or not isinstance(numbers, list):
+            continue
+        members = {n for n in numbers if type(n) is int and 0 <= n < len(items)} - grouped
         grouped |= members
         ranked = sorted(members, key=lambda n: (-items[n]["score"], n))
         names = [items[n]["source"]["name"] for n in ranked]
@@ -203,13 +213,14 @@ async def cap_stories(client, items):
         for i in (items[n] for n in ranked if n not in kept):
             line = (
                 f"cut from {i['topic']}: {i['score']} {i['source']['name']}: {i['title']}"
-                f" (kept: {kept_titles})"
+                f" (kept: {kept_titles}) (event: {event})"
             )
             # GitHub Actions runs "::" commands at a line start and "##[" commands anywhere.
             print(" ".join(line.split()).replace("##[", "# ["))
     return [i for n, i in enumerate(items) if n not in dropped]
 
 
+@retry_ai
 async def write_digest(client, items):
     news = [{"title": i["title"], "summary": i["summary"]} for i in items]
     # Horizon's clients force JSON mode, so the text arrives wrapped in an object.
@@ -296,20 +307,20 @@ async def run(orchestrator, data, now, cadence, fetch_only=False, limit=None):
         if not ratings:
             raise RuntimeError(f"AI scoring failed for all {len(new)} Items")
         seen.update((key, iso(now)) for key in ratings)
-        entries = {}
-        for item in new:
+        items = []
+        for item in spread(new):
             rating = ratings.get(url_hash(item))
             if rating and rating["score"] >= PUBLISH_SCORE:
-                entries.setdefault(rating["topic"], []).append(export(item, rating, run_at))
-        for topic_id, items in entries.items():
-            if len(items) >= 2:
-                try:
-                    items = await cap_stories(orchestrator.ai_client, items)
-                except Exception as exc:
-                    print(f"Stories failed for {topic_id}: {exc!r}", file=sys.stderr)
-            topics[topic_id]["items"].extend(items)
-            if any(i["score"] >= HIGH_SCORE for i in items):
-                changed.add(topic_id)
+                items.append(export(item, rating, run_at))
+        if len(items) >= 2:
+            try:
+                items = await cap_stories(orchestrator.ai_client, items)
+            except Exception as exc:
+                print(f"Stories failed: {exc!r}", file=sys.stderr)
+        for item in items:
+            topics[item["topic"]]["items"].append(item)
+            if item["score"] >= HIGH_SCORE:
+                changed.add(item["topic"])
 
     for topic_id, topic in topics.items():
         topic["items"] = newest_first(topic["items"])
