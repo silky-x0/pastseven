@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Past Seven">
+  <rect width="512" height="512" rx="96" fill="#fcfaf6"/>
+  <path d="M96 226h107v60H96a30 30 0 0 1 0-60Z" fill="#3b3d86"/>
+  <rect x="203" y="226" width="52" height="60" fill="#754b10"/>
+  <rect x="255" y="226" width="54" height="60" fill="#fbf0cf"/>
+  <path d="M309 226h107a30 30 0 0 1 0 60H309v-60Z" fill="#ffe1dd"/>
+  <rect x="245" y="196" width="20" height="120" rx="10" fill="#1b1f29"/>
+</svg>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Past Seven</title>
+  <meta name="description" content="A finite, sky-tinted daily news reader where the day is the layout and colour means time.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0f15" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <script>
+    (function () {
+      var mq = matchMedia('(prefers-color-scheme: dark)');
+      var saved = null;
+      try {
+        var raw = localStorage.getItem('p7.theme');
+        if (raw === '"light"' || raw === 'light') saved = 'light';
+        else if (raw === '"dark"' || raw === 'dark') saved = 'dark';
+      } catch (e) {}
+      document.documentElement.dataset.theme = saved || (mq.matches ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="mark" href="#/">Past Seven</a>
+      <nav class="top-nav" aria-label="Destinations" id="top-nav"></nav>
+      <button class="theme-btn" type="button" id="theme-btn"></button>
+    </header>
+    <main id="view"></main>
+    <nav class="tabs" aria-label="Destinations" id="tabs"></nav>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

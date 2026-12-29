@@ -266,7 +266,7 @@ Past Seven is a calm, flat, zero-chrome news reader built for anonymous Readers 
 - System-synced light and dark themes with a manual override control, verified to exceed WCAG 2.2 AA contrast on every surface tint.
 - Device-local state only: Followed Topics and Saved Items never leave the Reader's browser, with no account UI anywhere.
 
-> **Sample Run times & open decision:** The approved mockup (`.impeccable/mocks/decision/runs.html`) displays sample values (`00:00`, `08:00`, `16:00`, `10:12`, `06:40`, `Monday 28 December`, `Mon 28 Dec`). Whether displayed Run times convert to the Reader's local time zone or stay in a shared reference clock is an open product decision; the production layout must format times from Run timestamps rather than hard-coding `00:00` / `08:00` / `16:00`.
+> **Sample Run times & local time:** The approved mockup (`.impeccable/mocks/decision/runs.html`) displays sample values (`00:00`, `08:00`, `16:00`, `10:12`, `06:40`, `Monday 28 December`, `Mon 28 Dec`). Per `docs/adr/0004-published-json-layout.md`, timestamps are stored in UTC, displayed in the Reader's local time zone, and "Today" is the Reader's local calendar day; the production layout must format times from Run timestamps rather than hard-coding `00:00` / `08:00` / `16:00`.
 
 ## Colors
 
@@ -500,9 +500,9 @@ Past Seven has **10 fixed Topics**, shown in this canonical order: **Technology*
 - **Desktop (`>=1024px`):** Vertical `48px` (`44px` open Yesterday, `50px` wide desktop) column on `--bg` ground with a `22px` top `--text` hairline and flexing bottom hairline. Text rotates `writing-mode: vertical-rl; transform: rotate(180deg)`, changing directional wording to `N new Items to the right, the rest you have seen`.
 
 ### Yesterday Disclosure
-- Holds the previous day's latest Run (collapsed by default to keep Today focused).
-- **Mobile & tablet (`<1024px`):** Full-width row (`64px` min-height) under `--rule` showing `Yesterday`, `N Items, seen`, and rotating `22px` chevron.
-- **Desktop (`>=1024px`):** Far-left vertical rail (`52px` wide, `56px` wide at `>=1280px`) tinted with `4%` ink mix and right `--rule` border. Text rotates vertically with chevron on top; expanding smoothly pivots it into a horizontal header above the compact `is-small` Yesterday Run column (`minmax(244px, 0.88fr)` or `minmax(292px, 0.9fr)` wide desktop).
+- Holds every Run in `today.json` that falls on the previous local day, ordered newest first top to bottom at every width (collapsed by default to keep Today focused; auto-expanded when no Run has arrived yet today; omitted when `today.json` has no Run from the previous local day). When the newest Run is older than yesterday, groups the Runs of that newest local day under its real date. The `"You were here"` marker stays in Today only.
+- **Mobile & tablet (`<1024px`):** Full-width row (`64px` min-height) under `--rule` showing `Yesterday`, the combined count across its Runs (`N Items, new` if all are new, `N Items, seen` if all are seen, `N Items, M new` if mixed), and rotating `22px` chevron.
+- **Desktop (`>=1024px`):** Far-left vertical rail (`52px` wide, `56px` wide at `>=1280px`) tinted with `4%` ink mix and right `--rule` border. Text rotates vertically with chevron on top; expanding smoothly pivots it into a horizontal header above the stacked single-column compact `is-small` Yesterday Run bands (`minmax(244px, 0.88fr)` or `minmax(292px, 0.9fr)` wide desktop).
 - Uses `aria-expanded` and `aria-controls` pointing at the collapsible region.
 
 ### Topic Feed View & Per-Run Digest
@@ -547,7 +547,7 @@ Past Seven has **10 fixed Topics**, shown in this canonical order: **Technology*
 - **Do** use the exact glossary terms across all UI copy: **Topic**, **Source**, **Item**, **Score**, **Threshold**, **Run**, **Digest**, **Feed**, **Reader**, **Saved Item**, **Followed Topic**.
 - **Do** maintain WCAG 2.2 AA contrast across both light and dark themes and across all three sky tints (`>=4.5:1` text, `>=3:1` focus indicator).
 - **Do** preserve `44px × 44px` minimum interactive hit areas, visible `:focus-visible` rings, and `@media (prefers-reduced-motion: reduce)` parity.
-- **Do** compute Run progress percentages, relative ages, and formatted Run hours from live timestamps once the open local-time decision is resolved.
+- **Do** compute Run progress percentages, relative ages, and formatted Run hours from live UTC timestamps in the Reader's local time zone (see `docs/adr/0004-published-json-layout.md`).
 
 ### Don't:
 - **Don't** show Digests on the cross-Topic Today view, combine Items from multiple Runs into one Digest, or render a Digest (or empty disclosure) for a Run with fewer than 2 new Items for that Topic.
