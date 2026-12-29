@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
 import {
   buildTodayModel,
@@ -666,4 +667,21 @@ test('shouldOpenScoreHint follows first visit, existing Reader, same-visit reloa
   assert.equal(isNewVisit(null, new Date('2026-12-29T10:00:00.000Z')), true);
   assert.equal(isNewVisit(prevVisit, new Date('2026-12-29T10:30:00.000Z')), false);
   assert.equal(isNewVisit(prevVisit, new Date('2026-12-29T10:30:00.001Z')), true);
+});
+
+test('phone and tablet media queries stay aligned between styles.css, main.ts, and views.ts', () => {
+  const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const main = fs.readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+  const views = fs.readFileSync(new URL('../src/views.ts', import.meta.url), 'utf8');
+
+  const phoneMatch = main.match(/phoneMQ\s*=\s*matchMedia\('\(max-width:\s*(\d+)px\)'\)/);
+  const viewsMatch = views.match(/matchMedia\('\(min-width:\s*(\d+)px\)'\)/);
+  assert.ok(phoneMatch, 'phoneMQ max-width query missing in main.ts');
+  assert.ok(viewsMatch, 'tablet min-width query missing in views.ts');
+
+  const maxW = Number(phoneMatch[1]);
+  const minW = Number(viewsMatch[1]);
+  assert.equal(minW, maxW + 1, 'max-width and min-width queries must meet without a gap');
+  assert.match(css, new RegExp(`@media\\s*\\(max-width:\\s*${maxW}px\\)`));
+  assert.match(css, new RegExp(`@media\\s*\\(min-width:\\s*${minW}px\\)`));
 });

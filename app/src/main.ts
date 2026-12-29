@@ -66,7 +66,7 @@ const tabsEl = document.getElementById('tabs')!;
 const topNavEl = document.getElementById('top-nav')!;
 const themeBtn = document.getElementById('theme-btn')!;
 
-const phoneMQ = matchMedia('(max-width: 699px)');
+const phoneMQ = matchMedia('(max-width: 599px)');
 const desktopMQ = matchMedia('(min-width: 1024px)');
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 
@@ -319,10 +319,17 @@ function placeThresholdForViewport(): void {
   const controlsRow = filter.querySelector<HTMLElement>('.controls-row');
   const thresholdEl = filter.querySelector<HTMLElement>('.threshold');
   if (!controlsRow || !thresholdEl) return;
+  const focusedInside =
+    document.activeElement instanceof HTMLElement && thresholdEl.contains(document.activeElement)
+      ? document.activeElement
+      : null;
   if (phoneMQ.matches) {
     if (thresholdEl.parentElement !== filter) filter.appendChild(thresholdEl);
   } else {
     if (thresholdEl.parentElement !== controlsRow) controlsRow.appendChild(thresholdEl);
+  }
+  if (focusedInside && document.activeElement !== focusedInside) {
+    focusedInside.focus({ preventScroll: true });
   }
 }
 

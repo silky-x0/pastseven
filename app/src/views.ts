@@ -771,7 +771,7 @@ export function renderHomeView(
 
   const thresholdEl = renderThresholdControl(opts.threshold);
   const wideControls =
-    typeof matchMedia === 'function' ? matchMedia('(min-width: 700px)').matches : opts.desktop;
+    typeof matchMedia === 'function' ? matchMedia('(min-width: 600px)').matches : opts.desktop;
   if (wideControls) {
     controlsRow.appendChild(thresholdEl);
   }
