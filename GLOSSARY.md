@@ -18,8 +18,12 @@ _Avoid_: feed, provider, outlet
 One piece of news as shown to Readers: a headline, a short summary, its Score and a link to its Source. An Item never carries the full text of the original.
 _Avoid_: article, post, entry, story
 
+**Story**:
+One event or development that several Items may report. A Run publishes at most two Items per Story in a Topic.
+_Avoid_: event, cluster, duplicate
+
 **Score**:
-The 0-10 importance rating an Item is given by AI. Only Items scoring at or above the Threshold are published.
+The 0-10 rating, given by AI, of how much an Item is worth the time of a Reader who follows its Topic. Only Items scoring at or above the Threshold are published.
 _Avoid_: rating, rank, grade
 
 **Threshold**:

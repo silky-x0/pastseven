@@ -15,6 +15,7 @@ An installable PWA, designed for phones first.
 - Data is static JSON, one set per Topic. A scheduled GitHub Actions Run executes the Horizon pipeline (a pinned dependency, not a fork) and commits its output to a `data` branch.
 - Run cadence is set by the repo variable `RUN_EVERY_HOURS`, 8 at launch.
 - A TypeScript backend may come later. It would sit behind the same JSON layout, which is the contract the app reads.
+- AI provider is Inferway, with the model Qwen4 35B-A3B Uncensored. Its published policy says text prompts are neither logged nor used for training, as ADR 0005 requires. Groq is the fallback and needs Zero Data Retention switched on in its Data Controls settings.
 
 See `docs/adr/0001-static-files-no-backend.md` and `docs/adr/0002-horizon-as-pinned-dependency.md`.
 
@@ -37,7 +38,7 @@ Past Seven is a free, public, English-only news reader with ten shared Topics:
 - Sports (news only, no live scores)
 - Culture, Entertainment & Lifestyle
 
-Each Run gathers from public Sources that need no login. AI gives each Item a Score from 0 to 10, and only Items at or above the Threshold (7.0 by default) are published, roughly 8 per Topic per Run. Each Topic gets one Digest per day.
+Each Run gathers from public Sources that need no login. AI gives each Item a Score from 0 to 10 for how much it is worth the time of a Reader who follows its Topic, so a Score is relative to the Topic. Only Items at or above the Threshold (7.0 by default) are published: about 2 to 5 Stories per Topic per Run, fewer when a Topic is quiet, with at most two Items per Story. Each Run writes one Digest for every Topic with at least 2 new Items.
 
 ## Positioning
 
@@ -56,10 +57,6 @@ A short list that ends. Every Item shows its Score. There is no infinite scroll,
 - Only Sources that need no login are used.
 - Sports is news only. No live scores.
 - Analytics: Cloudflare Web Analytics (cookie-free) or none. Still open.
-- Undecided:
-  - The exact Source list per Topic. It will be drafted and then approved.
-  - The AI model and provider. To be chosen during testing. Hard requirement: the provider must not train on or retain prompts sent to it (see `docs/adr/0005-source-terms-rule.md`).
-  - The mockup direction. In progress.
 
 ## Evidence on Hand
 

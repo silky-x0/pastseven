@@ -14,7 +14,7 @@ Draft Source lists for three Topics. Every Source here needs no login and no API
 
 - In Horizon's `SourcesConfig`, `google_news` and `gdelt` are each **one object**, not a list. The whole config gets one Google News query and one GDELT query for all ten Topics. A query per Topic is not possible without changing Horizon.
 - `profile` accepts a string or a list of strings, so one Source can feed more than one Topic.
-- The JSON below uses the profile ids `technology`, `science` and `business-finance`. Those profiles must exist in Horizon's `profiles/` folder.
+- The JSON below uses the profile ids `technology`, `science` and `business-finance`, plus `politics-policy` and `world-geopolitics` for Hacker News. Those profiles must exist in Horizon's `profiles/` folder.
 - A Source with a list profile, such as `["technology", "science"]`, covers both Topics. Horizon routes each of its Items to exactly one of the listed Topics.
 
 ## technology, science — Technology, Science
@@ -32,7 +32,7 @@ Draft Source lists for three Topics. Every Source here needs no login and no API
 | ScienceDaily (Top Science) | rss | `https://www.sciencedaily.com/rss/top/science.xml` | Research breakthroughs across fields, from university press releases | **Amber.** RSS Terms of Use: "encourages the use of the RSS feeds to augment content on your own site … provided that you do not publish the full text". It also says "you may not edit or modify the text" and requires "Science Daily" as source attribution. Past Seven writes its own summary, so the Item should not present that summary as ScienceDaily's text, and must credit ScienceDaily. Advertising targeted at the RSS content is prohibited. | No | 2026-12-28, 2026-12-27 11:03 | `science`, `health`, `environment` |
 | BBC News Technology | rss | `https://feeds.bbci.co.uk/news/technology/rss.xml` | Mainstream UK tech coverage. Non-US view | **OK.** BBC feeds page: "We encourage the use of BBC News feeds as part of a website", attributed as "BBC News" or "bbc.co.uk/news". No BBC logos. The page was last updated in 2011 and points to fuller Terms of Use. | No | 2026-12-28, 2026-12-28 03:37 | `technology` |
 | SCMP Technology | rss | `https://www.scmp.com/rss/36/feed` | China and Asia tech, chips, the US–China tech race | No explicit RSS terms found in the terms and conditions. | Metered | 2026-12-28, 2026-12-28 09:01 | `technology` |
-| Hacker News | hackernews | `fetch_top_stories: 30, min_score: 150` | What developers are discussing. Surfaces software and AI stories early | No explicit terms for the public Firebase API (no key needed). The Items link to third-party sites. | No | 2026-12-28, topstories returned 500 ids; the top story had score 272 at 2026-12-28 07:38 | `technology`, `science` |
+| Hacker News | hackernews | `fetch_top_stories: 30, min_score: 150` | What developers are discussing. Surfaces software and AI stories early, and carries general news too | No explicit terms for the public Firebase API (no key needed). The Items link to third-party sites. | No | 2026-12-28, topstories returned 500 ids; the top story had score 272 at 2026-12-28 07:38 | `technology`, `science`, `politics-policy`, `world-geopolitics` |
 
 ### Rejected (technology, science)
 
@@ -116,7 +116,7 @@ Only Sources verified above are included. Sources flagged Red, and the unverifie
     "fetch_top_stories": 30,
     "min_score": 150,
     "category": "hn",
-    "profile": ["technology", "science"]
+    "profile": ["technology", "science", "politics-policy", "world-geopolitics"]
   }
 }
 ```

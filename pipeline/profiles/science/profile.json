@@ -1,0 +1,14 @@
+{
+  "id": "science",
+  "name": "Science",
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary"
+      }
+    ]
+  }
+}

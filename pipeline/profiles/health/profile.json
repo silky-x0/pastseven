@@ -1,0 +1,14 @@
+{
+  "id": "health",
+  "name": "Health",
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary"
+      }
+    ]
+  }
+}

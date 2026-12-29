@@ -1,0 +1,14 @@
+{
+  "id": "legal-civic",
+  "name": "Legal, Crime & Civic",
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary"
+      }
+    ]
+  }
+}

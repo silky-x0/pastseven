@@ -1,0 +1,14 @@
+{
+  "id": "culture-lifestyle",
+  "name": "Culture, Entertainment & Lifestyle",
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+[project]
+name = "pastseven"
+version = "0.1.0"
+requires-python = ">=3.11.5"
+dependencies = ["horizon"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv.sources]
+horizon = { git = "https://github.com/Thysrael/Horizon", rev = "0bb2e09f1a568288aefa6bb995dc451e8a7e1528" }

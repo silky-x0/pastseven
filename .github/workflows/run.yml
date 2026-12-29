@@ -1,0 +1,90 @@
+name: Run
+
+on:
+  schedule:
+    # Cron cannot read RUN_EVERY_HOURS, so start hourly and let the gate skip finished slots.
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out data and gate
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_EVERY_HOURS: ${{ vars.RUN_EVERY_HOURS }}
+        run: |
+          gh auth setup-git
+          git init -q -b data data
+          cd data
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          branch=$(git ls-remote origin refs/heads/data)
+          if [ -n "$branch" ]; then
+            git fetch -q --depth 1 origin data
+            git reset -q --hard FETCH_HEAD
+          fi
+
+          last=none
+          if [ -f meta.json ]; then
+            last=$(jq -r .lastRun meta.json)
+          fi
+          now=$(date +%s)
+          slot=$(date -u -d "@$((now - now % (${RUN_EVERY_HOURS:-8} * 3600)))" +%Y-%m-%dT%H:%M:%SZ)
+          run=true
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ "$last" = "$slot" ]; then
+            run=false
+          fi
+          echo "slot $slot, last Run $last, run: $run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.run == 'true'
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        working-directory: main
+        run: uv sync --frozen --no-dev
+
+      - name: Run
+        if: steps.gate.outputs.run == 'true'
+        working-directory: main
+        env:
+          RUN_EVERY_HOURS: ${{ vars.RUN_EVERY_HOURS }}
+          INFERWAY_API_KEY: ${{ secrets.INFERWAY_API_KEY }}
+        run: uv run --no-sync pipeline/run.py --data ../data
+
+      - name: Publish data
+        if: steps.gate.outputs.run == 'true'
+        working-directory: data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git commit -q -m "Run $(jq -r .lastRun meta.json)"
+          git push -q origin data

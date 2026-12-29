@@ -1,0 +1,14 @@
+{
+  "id": "world-geopolitics",
+  "name": "World / Geopolitics",
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary"
+      }
+    ]
+  }
+}
