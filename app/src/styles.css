@@ -327,7 +327,7 @@ svg { display: block; flex: none; }
   color: var(--text);
   border-color: transparent;
 }
-@media (min-width: 700px) {
+@media (min-width: 600px) {
   .filter { padding-bottom: var(--space-2); }
   .controls-row { padding-bottom: var(--space-1); }
   .chips-wrap { position: relative; }
@@ -364,7 +364,7 @@ svg { display: block; flex: none; }
   }
   .chips .chip { flex: none; scroll-margin-inline: calc(var(--pad) + 32px); }
 }
-@media (max-width: 699px) {
+@media (max-width: 599px) {
   .filter { padding: var(--space-1) 0 var(--space-2); }
   .controls-row { padding: 0; }
   .filter-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -632,7 +632,7 @@ html:has(dialog[open]) .tabs { transform: translateX(calc(-50% - var(--scrollbar
 .tab .count { font-variant-numeric: tabular-nums; }
 
 /* Tablet portrait */
-@media (min-width: 700px) {
+@media (min-width: 600px) {
   :root { --pad: 28px; }
   .app { max-width: 960px; }
   .tabs { width: min(100%, 960px); }
