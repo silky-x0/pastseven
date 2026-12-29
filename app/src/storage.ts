@@ -3,6 +3,7 @@ import {
   TOPIC_MAP,
   TOPICS,
   type ItemData,
+  type ScoreHintState,
   type ThemePreference,
   type Threshold,
   type TopicId,
@@ -21,6 +22,7 @@ const KEYS = {
   visit: 'p7.visit',
   theme: 'p7.theme',
   threshold: 'p7.threshold',
+  scoreHint: 'p7.scoreHint',
 } as const;
 
 function defaultStorage(): StorageLike | null {
@@ -177,4 +179,19 @@ export function loadThreshold(storage: StorageLike | null = defaultStorage()): T
 
 export function saveThreshold(threshold: Threshold, storage: StorageLike | null = defaultStorage()): void {
   writeJson(storage, KEYS.threshold, threshold);
+}
+
+export function loadScoreHint(storage: StorageLike | null = defaultStorage()): ScoreHintState | null {
+  const raw = readJson(storage, KEYS.scoreHint);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  if (typeof o.dontShowAgain !== 'boolean') return null;
+  return {
+    dontShowAgain: o.dontShowAgain,
+    shownAt: validIsoOrNull(o.shownAt),
+  };
+}
+
+export function saveScoreHint(state: ScoreHintState, storage: StorageLike | null = defaultStorage()): void {
+  writeJson(storage, KEYS.scoreHint, state);
 }

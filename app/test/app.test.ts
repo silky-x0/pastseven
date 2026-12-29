@@ -4,21 +4,25 @@ import {
   buildTodayModel,
   buildTopicModel,
   formatCountdown,
+  isNewVisit,
   isRunNew,
   localDayRunSlots,
   recordLoadedRun,
   resolveVisit,
   safeHttpUrl,
+  shouldOpenScoreHint,
   skyForHour,
 } from '../src/time.ts';
 import {
   loadFollowed,
   loadSavedItems,
+  loadScoreHint,
   loadTheme,
   loadThreshold,
   loadVisit,
   saveFollowed,
   saveSavedItems,
+  saveScoreHint,
   saveThreshold,
   type StorageLike,
 } from '../src/storage.ts';
@@ -422,8 +426,10 @@ test('storage helpers survive old visit format, corrupt, missing, and throwing l
   assert.equal(loadVisit(throwing), null);
   assert.equal(loadTheme(throwing), null);
   assert.equal(loadThreshold(throwing), 7);
+  assert.equal(loadScoreHint(throwing), null);
   assert.doesNotThrow(() => saveFollowed(['technology'], throwing));
   assert.doesNotThrow(() => saveThreshold(5, throwing));
+  assert.doesNotThrow(() => saveScoreHint({ dontShowAgain: true, shownAt: '2026-12-29T10:00:00Z' }, throwing));
 });
 
 test('loadThreshold validates whole steps 4..9 and falls back to 7 on missing or corrupt values', () => {
@@ -574,4 +580,90 @@ test('Research is the eleventh Topic directly after Science and existing followe
   const loaded = loadFollowed(storage);
   assert.equal(loaded.length, 10);
   assert.equal(loaded.includes('research'), false);
+});
+
+test('loadScoreHint and saveScoreHint validate stored state and survive missing, corrupt, and blocked storage', () => {
+  const map = new Map<string, string>();
+  const storage: StorageLike = {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => {
+      map.set(k, v);
+    },
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+
+  // Missing falls back to null.
+  assert.equal(loadScoreHint(storage), null);
+
+  // Valid round-trips.
+  saveScoreHint({ dontShowAgain: false, shownAt: '2026-12-29T10:00:00.000Z' }, storage);
+  assert.deepEqual(loadScoreHint(storage), {
+    dontShowAgain: false,
+    shownAt: '2026-12-29T10:00:00.000Z',
+  });
+
+  saveScoreHint({ dontShowAgain: true, shownAt: '2026-12-29T10:05:00.000Z' }, storage);
+  assert.deepEqual(loadScoreHint(storage), {
+    dontShowAgain: true,
+    shownAt: '2026-12-29T10:05:00.000Z',
+  });
+
+  // Invalid shownAt normalizes to null while preserving a valid boolean choice.
+  map.set('p7.scoreHint', JSON.stringify({ dontShowAgain: true, shownAt: 'not-a-date' }));
+  assert.deepEqual(loadScoreHint(storage), { dontShowAgain: true, shownAt: null });
+
+  map.set('p7.scoreHint', JSON.stringify({ dontShowAgain: false }));
+  assert.deepEqual(loadScoreHint(storage), { dontShowAgain: false, shownAt: null });
+
+  // Corrupt or non-object values fall back to null.
+  for (const bad of ['', '{bad', 'null', 'true', 'false', '1', '"true"', '[]', '{}', '{"dontShowAgain":"yes"}']) {
+    map.set('p7.scoreHint', bad);
+    assert.equal(loadScoreHint(storage), null, `expected null for ${JSON.stringify(bad)}`);
+  }
+
+  // Blocked storage returns null and never throws.
+  const blocked: StorageLike = {
+    getItem: () => {
+      throw new Error('blocked');
+    },
+    setItem: () => {
+      throw new Error('blocked');
+    },
+    removeItem: () => {
+      throw new Error('blocked');
+    },
+  };
+  assert.equal(loadScoreHint(blocked), null);
+  assert.doesNotThrow(() => saveScoreHint({ dontShowAgain: true, shownAt: null }, blocked));
+});
+
+test('shouldOpenScoreHint follows first visit, existing Reader, same-visit reload, new visit, and saved choice', () => {
+  const shown = { dontShowAgain: false, shownAt: '2026-12-29T10:00:00.000Z' };
+  const dismissed = { dontShowAgain: true, shownAt: '2026-12-29T10:00:00.000Z' };
+
+  // First visit (no saved choice).
+  assert.equal(shouldOpenScoreHint(null, true), true);
+  // Existing Reader mid-visit with no saved choice still sees it once.
+  assert.equal(shouldOpenScoreHint(null, false), true);
+  // Seen without checking, plain reload within same visit: stay closed.
+  assert.equal(shouldOpenScoreHint(shown, false), false);
+  // Seen without checking, new visit (>30m away): open again.
+  assert.equal(shouldOpenScoreHint(shown, true), true);
+  // Checked "Do not show again": never opens by itself again.
+  assert.equal(shouldOpenScoreHint(dismissed, false), false);
+  assert.equal(shouldOpenScoreHint(dismissed, true), false);
+  assert.equal(shouldOpenScoreHint({ dontShowAgain: true, shownAt: null }, true), false);
+
+  // Matches the existing 30-minute visit gap rule.
+  const prevVisit = {
+    previousVisitAt: null,
+    previousSeenRunAt: null,
+    currentSeenRunAt: null,
+    lastActiveAt: '2026-12-29T10:00:00.000Z',
+  };
+  assert.equal(isNewVisit(null, new Date('2026-12-29T10:00:00.000Z')), true);
+  assert.equal(isNewVisit(prevVisit, new Date('2026-12-29T10:30:00.000Z')), false);
+  assert.equal(isNewVisit(prevVisit, new Date('2026-12-29T10:30:00.001Z')), true);
 });

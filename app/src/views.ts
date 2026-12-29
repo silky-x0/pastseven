@@ -85,7 +85,7 @@ function renderItem(
 
   const metaP = el('p', 'meta');
   const srcSpan = el('span', 'src', item.source.domain);
-  if (safeUrl) srcSpan.appendChild(createIcon('ext', 13));
+  if (safeUrl) srcSpan.appendChild(createIcon('ext', 14));
   metaP.appendChild(srcSpan);
 
   if (opts.context) {
@@ -112,7 +112,7 @@ function renderItem(
   saveBtn.dataset.focusKey = `save:${item.id}`;
   saveBtn.setAttribute('aria-pressed', String(opts.savedIds.has(item.id)));
   saveBtn.appendChild(el('span', 'vh', `Save: ${item.title}`));
-  saveBtn.appendChild(createIcon('mark', 22));
+  saveBtn.appendChild(createIcon('mark', 20));
   li.appendChild(saveBtn);
 
   return li;
@@ -157,6 +157,7 @@ function renderThresholdControl(threshold: Threshold, extraClass?: string): HTML
   label.htmlFor = 'threshold-select';
   wrap.appendChild(label);
 
+  const controls = el('div', 'threshold-controls');
   const selectWrap = el('span', 'threshold-select-wrap');
   const select = el('select', 'threshold-select num');
   select.id = 'threshold-select';
@@ -170,8 +171,89 @@ function renderThresholdControl(threshold: Threshold, extraClass?: string): HTML
   }
   selectWrap.appendChild(select);
   selectWrap.appendChild(createIcon('down', 16));
-  wrap.appendChild(selectWrap);
+  controls.appendChild(selectWrap);
+
+  const infoBtn = el('button', 'threshold-info');
+  infoBtn.type = 'button';
+  infoBtn.dataset.scoreHintOpen = '';
+  infoBtn.dataset.focusKey = 'score-hint';
+  infoBtn.setAttribute('aria-haspopup', 'dialog');
+  infoBtn.setAttribute('aria-controls', 'score-hint-dialog');
+  infoBtn.appendChild(createIcon('info', 20));
+  infoBtn.appendChild(el('span', 'vh', 'How Scores work'));
+  controls.appendChild(infoBtn);
+
+  wrap.appendChild(controls);
   return wrap;
+}
+
+const SCORE_SCALE_ROWS: readonly (readonly [string, string])[] = [
+  ['9 to 10', 'Rare, leads the news worldwide'],
+  ['7 to 8', 'Real news of a normal day'],
+  ['5 to 6', 'Smaller or local news'],
+  ['4', 'Minor news, such as reactions and previews'],
+  ['Below 4', 'Not shown'],
+];
+
+export function createScoreHintDialog(): {
+  dialog: HTMLDialogElement;
+  title: HTMLHeadingElement;
+  checkbox: HTMLInputElement;
+  closeBtn: HTMLButtonElement;
+} {
+  const dialog = el('dialog', 'score-hint-dialog');
+  dialog.id = 'score-hint-dialog';
+  dialog.setAttribute('aria-labelledby', 'score-hint-title');
+
+  const panel = el('div', 'score-hint-panel');
+  const title = el('h2', 'score-hint-title', 'How Scores work');
+  title.id = 'score-hint-title';
+  title.tabIndex = -1;
+  panel.appendChild(title);
+
+  panel.appendChild(
+    el(
+      'p',
+      'score-hint-lead',
+      'AI gives each Item a Score from 0 to 10 for how worth knowing it is today.',
+    ),
+  );
+
+  const dl = el('dl', 'score-hint-scale num');
+  for (const [range, desc] of SCORE_SCALE_ROWS) {
+    const row = el('div', 'score-hint-row');
+    row.appendChild(el('dt', undefined, range));
+    row.appendChild(el('dd', undefined, desc));
+    dl.appendChild(row);
+  }
+  panel.appendChild(dl);
+
+  panel.appendChild(
+    el(
+      'p',
+      'score-hint-body',
+      '7 is the default Threshold. Change it to see more or fewer Items; it stays on this device.',
+    ),
+  );
+
+  panel.appendChild(el('p', 'score-hint-note', 'AI Scores can be wrong'));
+
+  const actions = el('div', 'score-hint-actions');
+  const checkLabel = el('label', 'score-hint-check');
+  const checkbox = el('input');
+  checkbox.type = 'checkbox';
+  checkbox.id = 'score-hint-dismiss';
+  checkLabel.appendChild(checkbox);
+  checkLabel.appendChild(el('span', undefined, 'Do not show again'));
+  actions.appendChild(checkLabel);
+
+  const closeBtn = el('button', 'btn score-hint-close', 'Got it');
+  closeBtn.type = 'button';
+  actions.appendChild(closeBtn);
+
+  panel.appendChild(actions);
+  dialog.appendChild(panel);
+  return { dialog, title, checkbox, closeBtn };
 }
 
 function renderRunBand(
@@ -250,7 +332,7 @@ function renderRunBand(
     btn.setAttribute('aria-controls', panelId);
     btn.appendChild(el('span', 'run-digest-label', 'Digest'));
     btn.appendChild(el('span', 'run-digest-meta', 'Scores 7 and up'));
-    btn.appendChild(createIcon('down', 18));
+    btn.appendChild(createIcon('down', 16));
     dh.appendChild(btn);
     wrap.appendChild(dh);
 
@@ -351,7 +433,7 @@ function renderPreviousDisclosure(
   btn.setAttribute('aria-controls', 'yday-body');
   btn.appendChild(el('span', 'label', labelText));
   btn.appendChild(el('span', 'data', countLabel));
-  btn.appendChild(createIcon('down', 22));
+  btn.appendChild(createIcon('down', 16));
   h2.appendChild(btn);
   section.appendChild(h2);
 
@@ -486,17 +568,13 @@ function createShowAllButton(className: string, focusKey: string): HTMLButtonEle
 
 export function renderChips(followedIds: ReadonlySet<TopicId>): DocumentFragment {
   const frag = document.createDocumentFragment();
-  if (followedIds.size < TOPICS.length) {
-    frag.appendChild(createShowAllButton('chip reset', 'follow-all'));
-  }
   for (const topic of TOPICS) {
     const btn = el('button', 'chip');
     btn.type = 'button';
     btn.dataset.topic = topic.id;
     btn.dataset.focusKey = `chip:${topic.id}`;
     btn.setAttribute('aria-pressed', String(followedIds.has(topic.id)));
-    btn.appendChild(createIcon('check', 16));
-    btn.appendChild(document.createTextNode(topic.name));
+    btn.textContent = topic.name;
     frag.appendChild(btn);
   }
   return frag;
@@ -557,7 +635,6 @@ export function renderHomeBands(
     'div',
     `timeline` +
       (opts.ydayOpen && model.previousDay ? ' has-yday-open' : '') +
-      (model.runs.length === 1 ? ' is-single-run' : '') +
       (model.noRunsToday ? ' is-no-runs-today' : ''),
   );
 
@@ -690,22 +767,34 @@ export function renderHomeView(
   fToggle.appendChild(fSummary);
   fToggle.appendChild(fDot);
   fToggle.appendChild(fAction);
-  fToggle.appendChild(createIcon('down', 18));
-  controlsRow.appendChild(fToggle);
+  fToggle.appendChild(createIcon('down', 16));
 
-  controlsRow.appendChild(renderThresholdControl(opts.threshold));
+  const thresholdEl = renderThresholdControl(opts.threshold);
+  const wideControls =
+    typeof matchMedia === 'function' ? matchMedia('(min-width: 700px)').matches : opts.desktop;
+  if (wideControls) {
+    controlsRow.appendChild(thresholdEl);
+  }
   filter.appendChild(controlsRow);
+  filter.appendChild(fToggle);
 
   const fCollapse = el('div', 'filter-collapse');
   const fInner = el('div', 'chips-wrap');
+  fInner.id = 'chips-wrap';
   const chips = el('div', 'chips');
   chips.id = 'chips';
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-labelledby', 'filter-h');
   chips.appendChild(renderChips(opts.followedIds));
   fInner.appendChild(chips);
+  if (opts.followedIds.size < TOPICS.length) {
+    fInner.appendChild(createShowAllButton('filter-reset-mobile', 'follow-all'));
+  }
   fCollapse.appendChild(fInner);
   filter.appendChild(fCollapse);
+  if (!wideControls) {
+    filter.appendChild(thresholdEl);
+  }
   home.appendChild(filter);
 
   const bands = el('div');
@@ -824,7 +913,7 @@ export function renderTopicView(
   const back = el('a', 'back');
   back.href = '#/';
   back.dataset.focusKey = 'back-today';
-  back.appendChild(createIcon('back', 22));
+  back.appendChild(createIcon('back', 16));
   back.appendChild(document.createTextNode('Today'));
   subTop.appendChild(back);
   wrap.appendChild(subTop);
@@ -835,19 +924,9 @@ export function renderTopicView(
   h1.dataset.focusKey = 'view-h1';
   head.appendChild(h1);
 
-  const pageRow = el('div', 'page-row');
-  const countP = el('p', undefined, topicCountText(model.visibleCount, opts.threshold));
+  const countP = el('p', 'topic-count num', topicCountText(model.visibleCount, opts.threshold));
   countP.id = 'topic-count';
-  pageRow.appendChild(countP);
-  const followBtn = el('button', 'follow');
-  followBtn.type = 'button';
-  followBtn.dataset.follow = topic.id;
-  followBtn.dataset.focusKey = `follow:${topic.id}`;
-  followBtn.setAttribute('aria-pressed', String(opts.followedIds.has(topic.id)));
-  followBtn.appendChild(createIcon('check', 18));
-  followBtn.appendChild(document.createTextNode('Follow'));
-  pageRow.appendChild(followBtn);
-  head.appendChild(pageRow);
+  head.appendChild(countP);
 
   if (topic.id === 'research') {
     head.appendChild(
@@ -855,12 +934,25 @@ export function renderTopicView(
     );
   }
 
-  head.appendChild(renderThresholdControl(opts.threshold, 'topic-threshold'));
+  const topicControls = el('div', 'topic-controls');
+  topicControls.appendChild(renderThresholdControl(opts.threshold, 'topic-threshold'));
+  const isFollowed = opts.followedIds.has(topic.id);
+  const followBtn = el('button', 'follow');
+  followBtn.type = 'button';
+  followBtn.dataset.follow = topic.id;
+  followBtn.dataset.focusKey = `follow:${topic.id}`;
+  followBtn.dataset.following = String(isFollowed);
+  const followLabel = el('span', 'follow-label', isFollowed ? 'Following' : 'Follow');
+  // Reserve the longer label's width so toggling Follow/Following never shifts size.
+  const followSizer = el('span', 'follow-sizer', 'Following');
+  followSizer.setAttribute('aria-hidden', 'true');
+  followBtn.appendChild(followLabel);
+  followBtn.appendChild(followSizer);
+  topicControls.appendChild(followBtn);
+  head.appendChild(topicControls);
 
   if (opts.offline) {
     const off = el('p', 'status-note');
-    off.style.paddingLeft = '0';
-    off.style.paddingRight = '0';
     off.setAttribute('role', 'status');
     off.appendChild(el('strong', undefined, 'Offline. '));
     off.appendChild(document.createTextNode('Showing the last loaded Feed from this device.'));
@@ -897,7 +989,6 @@ export function renderSavedView(
   if (!savedItems.length) {
     wrap.appendChild(head);
     const empty = el('div', 'empty');
-    empty.style.paddingTop = '8px';
     empty.appendChild(el('h2', undefined, 'Nothing Saved yet'));
     empty.appendChild(
       el(
@@ -941,7 +1032,7 @@ export function renderLoadingView(title: string, showBack: boolean): HTMLElement
     const subTop = el('div', 'sub-top');
     const back = el('a', 'back');
     back.href = '#/';
-    back.appendChild(createIcon('back', 22));
+    back.appendChild(createIcon('back', 16));
     back.appendChild(document.createTextNode('Today'));
     subTop.appendChild(back);
     wrap.appendChild(subTop);
@@ -952,9 +1043,8 @@ export function renderLoadingView(title: string, showBack: boolean): HTMLElement
   head.appendChild(h1);
   wrap.appendChild(head);
 
-  const note = el('p', 'status-note', 'Loading the latest Run\u2026');
+  const note = el('p', 'status-note is-loading', 'Loading the latest Run\u2026');
   note.setAttribute('role', 'status');
-  note.style.paddingTop = '12px';
   wrap.appendChild(note);
   return wrap;
 }
@@ -966,7 +1056,7 @@ export function renderErrorView(title: string, showBack: boolean): HTMLElement {
     const back = el('a', 'back');
     back.href = '#/';
     back.dataset.focusKey = 'back-today';
-    back.appendChild(createIcon('back', 22));
+    back.appendChild(createIcon('back', 16));
     back.appendChild(document.createTextNode('Today'));
     subTop.appendChild(back);
     wrap.appendChild(subTop);
@@ -1005,7 +1095,7 @@ export function renderNav(
 ): void {
   const todayCur = route.name !== 'saved';
   const cls = mode === 'tabs' ? 'tab' : 'top-link';
-  const iconSize = mode === 'tabs' ? 24 : 18;
+  const iconSize = mode === 'tabs' ? 20 : 16;
   container.replaceChildren();
 
   const todayLink = el('a', cls);

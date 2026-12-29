@@ -5,11 +5,13 @@ import {
   isValidThreshold,
   loadFollowed,
   loadSavedItems,
+  loadScoreHint,
   loadTheme,
   loadThreshold,
   loadVisit,
   saveFollowed,
   saveSavedItems,
+  saveScoreHint,
   saveTheme,
   saveThreshold,
   saveVisit,
@@ -19,8 +21,10 @@ import {
   buildTopicModel,
   formatCountdown,
   formatRelativeAge,
+  isNewVisit,
   recordLoadedRun,
   resolveVisit,
+  shouldOpenScoreHint,
 } from './time.ts';
 import {
   TOPIC_MAP,
@@ -28,6 +32,7 @@ import {
   type ItemData,
   type MetaData,
   type Route,
+  type ScoreHintState,
   type ThemePreference,
   type Threshold,
   type TodayData,
@@ -38,6 +43,7 @@ import {
 } from './types.ts';
 import {
   computeDesktopGrid,
+  createScoreHintDialog,
   renderChips,
   renderDayStrip,
   renderErrorView,
@@ -68,8 +74,108 @@ let themeOverride: ThemePreference = loadTheme();
 let threshold: Threshold = loadThreshold();
 let followed: TopicId[] = loadFollowed();
 let savedItems: ItemData[] = loadSavedItems();
-let visit = resolveVisit(loadVisit(), new Date());
+const initialStoredVisit = loadVisit();
+const initialNow = new Date();
+let startedNewVisit = isNewVisit(initialStoredVisit, initialNow);
+let visit = resolveVisit(initialStoredVisit, initialNow);
 saveVisit(visit);
+let scoreHint: ScoreHintState | null = loadScoreHint();
+let scoreHintAutoHandled = false;
+let scoreHintOpener: HTMLElement | null = null;
+let scoreHintOpenerKey: string | null = null;
+
+const {
+  dialog: scoreHintDialog,
+  title: scoreHintTitle,
+  checkbox: scoreHintCheckbox,
+  closeBtn: scoreHintCloseBtn,
+} = createScoreHintDialog();
+document.body.appendChild(scoreHintDialog);
+
+function isCurrentRouteReady(): boolean {
+  const route = parseRoute();
+  if (route.name === 'saved') return true;
+  if (route.name === 'topic') return topicCache.has(route.topic.id);
+  return todayEntry !== null;
+}
+
+function openScoreHintDialog(opener?: HTMLElement): void {
+  if (scoreHintDialog.open) return;
+  const active = document.activeElement;
+  scoreHintOpener =
+    opener ??
+    (active instanceof HTMLElement && active !== document.body ? active : null);
+  scoreHintOpenerKey = opener?.dataset.focusKey ?? captureFocusKey();
+  scoreHintCheckbox.checked = Boolean(scoreHint?.dontShowAgain);
+  if (!scoreHint || scoreHint.shownAt === null) {
+    scoreHint = {
+      dontShowAgain: Boolean(scoreHint?.dontShowAgain),
+      shownAt: new Date().toISOString(),
+    };
+    saveScoreHint(scoreHint);
+  }
+  scoreHintAutoHandled = true;
+  // Reserve the scrollbar width only while the modal locks scroll so non-scrolling pages never get a gutter strip.
+  const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+  document.documentElement.style.setProperty('--scrollbar-comp', `${scrollbarWidth}px`);
+  scoreHintDialog.showModal();
+  const panel = scoreHintDialog.querySelector<HTMLElement>('.score-hint-panel');
+  if (panel) panel.scrollTop = 0;
+  // Focus the heading so small screens open at the top instead of scrolling to the bottom button.
+  scoreHintTitle.focus({ preventScroll: true });
+}
+
+function maybeOpenScoreHint(): void {
+  if (scoreHintAutoHandled || scoreHintDialog.open) return;
+  if (!isCurrentRouteReady()) return;
+  scoreHintAutoHandled = true;
+  if (!shouldOpenScoreHint(scoreHint, startedNewVisit)) return;
+  scoreHint = {
+    dontShowAgain: false,
+    shownAt: new Date().toISOString(),
+  };
+  saveScoreHint(scoreHint);
+  openScoreHintDialog();
+}
+
+scoreHintCloseBtn.addEventListener('click', () => {
+  scoreHintDialog.close();
+});
+
+scoreHintCheckbox.addEventListener('change', () => {
+  scoreHint = {
+    dontShowAgain: scoreHintCheckbox.checked,
+    shownAt: scoreHint?.shownAt ?? new Date().toISOString(),
+  };
+  saveScoreHint(scoreHint);
+});
+
+scoreHintDialog.addEventListener('click', (event) => {
+  if (event.target === scoreHintDialog) {
+    scoreHintDialog.close();
+  }
+});
+
+scoreHintDialog.addEventListener('close', () => {
+  document.documentElement.style.removeProperty('--scrollbar-comp');
+  const next: ScoreHintState = {
+    dontShowAgain: scoreHintCheckbox.checked,
+    shownAt: scoreHint?.shownAt ?? new Date().toISOString(),
+  };
+  if (scoreHint?.dontShowAgain !== next.dontShowAgain || scoreHint?.shownAt !== next.shownAt) {
+    scoreHint = next;
+    saveScoreHint(scoreHint);
+  }
+  const opener = scoreHintOpener;
+  const openerKey = scoreHintOpenerKey;
+  scoreHintOpener = null;
+  scoreHintOpenerKey = null;
+  if (opener && opener.isConnected) {
+    opener.focus({ preventScroll: true });
+  } else if (openerKey) {
+    restoreFocusKey(openerKey);
+  }
+});
 
 // Keep meta paired strictly with the Items from the same fetch so views never mix Runs.
 interface TodayCacheEntry {
@@ -177,18 +283,18 @@ function bindChipsScroll(): void {
 
 function syncShowAllButtons(fSet: ReadonlySet<TopicId>): void {
   const allNow = fSet.size === TOPICS.length;
-  const chips = document.getElementById('chips');
-  if (chips) {
-    const existingReset = chips.querySelector('.chip.reset');
+  const chipsWrap = document.getElementById('chips-wrap');
+  if (chipsWrap) {
+    const existingReset = chipsWrap.querySelector('.filter-reset-mobile');
     if (allNow && existingReset) existingReset.remove();
     if (!allNow && !existingReset) {
       const reset = document.createElement('button');
-      reset.className = 'chip reset';
+      reset.className = 'filter-reset-mobile';
       reset.type = 'button';
       reset.dataset.followAll = '';
       reset.dataset.focusKey = 'follow-all';
       reset.textContent = 'Show all';
-      chips.prepend(reset);
+      chipsWrap.append(reset);
     }
   }
   const headRight = document.getElementById('filter-head-right');
@@ -204,6 +310,19 @@ function syncShowAllButtons(fSet: ReadonlySet<TopicId>): void {
       reset.textContent = 'Show all';
       headRight.prepend(reset);
     }
+  }
+}
+
+function placeThresholdForViewport(): void {
+  const filter = viewEl.querySelector<HTMLElement>('#home .filter');
+  if (!filter) return;
+  const controlsRow = filter.querySelector<HTMLElement>('.controls-row');
+  const thresholdEl = filter.querySelector<HTMLElement>('.threshold');
+  if (!controlsRow || !thresholdEl) return;
+  if (phoneMQ.matches) {
+    if (thresholdEl.parentElement !== filter) filter.appendChild(thresholdEl);
+  } else {
+    if (thresholdEl.parentElement !== controlsRow) controlsRow.appendChild(thresholdEl);
   }
 }
 
@@ -243,7 +362,7 @@ function applyTheme(): void {
   const dark = themeOverride ? themeOverride === 'dark' : darkMQ.matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   themeBtn.replaceChildren();
-  themeBtn.appendChild(createIcon(dark ? 'sun' : 'moon', 22));
+  themeBtn.appendChild(createIcon(dark ? 'sun' : 'moon', 20));
   const sr = document.createElement('span');
   sr.className = 'vh';
   sr.textContent = dark ? 'Switch to light theme' : 'Switch to dark theme';
@@ -528,6 +647,7 @@ async function loadCurrentRoute(opts: { force?: boolean; silent?: boolean } = {}
           rerenderPreservingView(() => render(false));
         }
       }
+      if (parseRoute().name === 'home') maybeOpenScoreHint();
     } catch {
       if (seq !== fetchSeq) return;
       if (todayEntry) {
@@ -578,6 +698,7 @@ async function loadCurrentRoute(opts: { force?: boolean; silent?: boolean } = {}
         rerenderPreservingView(() => render(false));
       }
     }
+    if (parseRoute().name === 'topic') maybeOpenScoreHint();
   } catch {
     if (seq !== fetchSeq) return;
     if (cached) {
@@ -668,7 +789,11 @@ document.addEventListener('click', (event) => {
     const topic = TOPIC_MAP.get(btn.dataset.follow);
     if (!topic) return;
     toggleFollow(topic.id);
-    btn.setAttribute('aria-pressed', String(followedSet().has(topic.id)));
+    const isFollowed = followedSet().has(topic.id);
+    btn.dataset.following = String(isFollowed);
+    const label = btn.querySelector('.follow-label');
+    if (label) label.textContent = isFollowed ? 'Following' : 'Follow';
+    else btn.textContent = isFollowed ? 'Following' : 'Follow';
   } else if (btn.hasAttribute('data-digest-toggle')) {
     const open = btn.getAttribute('aria-expanded') === 'true';
     const nextOpen = !open;
@@ -693,6 +818,8 @@ document.addEventListener('click', (event) => {
       }
       homeEl.style.setProperty('--day-cols', computeDesktopGrid(lastModel, ydayOpen).dayCols);
     }
+  } else if (btn.hasAttribute('data-score-hint-open')) {
+    openScoreHintDialog(btn);
   } else if (btn.hasAttribute('data-retry')) {
     const route = parseRoute();
     if (route.name === 'home') todayFailed = false;
@@ -732,6 +859,11 @@ darkMQ.addEventListener('change', () => {
 
 window.addEventListener('resize', updateChipsFade, { passive: true });
 
+phoneMQ.addEventListener('change', () => {
+  placeThresholdForViewport();
+  updateChipsFade();
+});
+
 desktopMQ.addEventListener('change', () => {
   if (parseRoute().name === 'home' && todayEntry) {
     rerenderPreservingView(() => {
@@ -747,6 +879,7 @@ desktopMQ.addEventListener('change', () => {
 window.addEventListener('hashchange', () => {
   pendingRouteFocus = true;
   render(true);
+  maybeOpenScoreHint();
   void loadCurrentRoute();
 });
 
@@ -776,8 +909,14 @@ document.addEventListener('visibilitychange', () => {
     return;
   }
   const prevVisit = visit;
-  visit = resolveVisit(visit, new Date());
+  const now = new Date();
+  const visitStarted = isNewVisit(prevVisit, now);
+  visit = resolveVisit(prevVisit, now);
   saveVisit(visit);
+  if (visitStarted && !scoreHintDialog.open) {
+    startedNewVisit = true;
+    scoreHintAutoHandled = false;
+  }
   const visitChanged =
     visit.previousVisitAt !== prevVisit.previousVisitAt ||
     visit.previousSeenRunAt !== prevVisit.previousSeenRunAt;
@@ -786,6 +925,7 @@ document.addEventListener('visibilitychange', () => {
   } else {
     refreshLiveClock();
   }
+  if (visitStarted) maybeOpenScoreHint();
   startTick();
   void loadCurrentRoute({ silent: true });
 });
@@ -803,5 +943,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 applyTheme();
 render(false);
+maybeOpenScoreHint();
 startTick();
 void loadCurrentRoute();

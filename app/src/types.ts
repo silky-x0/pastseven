@@ -81,6 +81,11 @@ export interface TopicData {
 
 export type ThemePreference = 'light' | 'dark' | null;
 
+export interface ScoreHintState {
+  dontShowAgain: boolean;
+  shownAt: string | null;
+}
+
 export interface VisitState {
   previousVisitAt: string | null;
   previousSeenRunAt: string | null;

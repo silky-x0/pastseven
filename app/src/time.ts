@@ -5,6 +5,7 @@ import {
   type PreviousDayGroup,
   type RunSlot,
   type RunWaitingState,
+  type ScoreHintState,
   type Sky,
   type Threshold,
   type TodayModel,
@@ -182,6 +183,22 @@ export function formatCountdown(
   };
 }
 
+export function isNewVisit(previous: VisitState | null, now: Date): boolean {
+  if (!previous || !previous.lastActiveAt) return true;
+  const lastActiveMs = Date.parse(previous.lastActiveAt);
+  if (!Number.isFinite(lastActiveMs)) return true;
+  return now.getTime() - lastActiveMs > VISIT_GAP_MS;
+}
+
+export function shouldOpenScoreHint(
+  hint: ScoreHintState | null,
+  startedNewVisit: boolean,
+): boolean {
+  if (hint?.dontShowAgain) return false;
+  if (!hint || hint.shownAt === null) return true;
+  return startedNewVisit;
+}
+
 export function resolveVisit(previous: VisitState | null, now: Date): VisitState {
   const nowIso = now.toISOString();
   if (!previous || !previous.lastActiveAt) {
@@ -201,7 +218,7 @@ export function resolveVisit(previous: VisitState | null, now: Date): VisitState
       lastActiveAt: nowIso,
     };
   }
-  if (now.getTime() - lastActiveMs > VISIT_GAP_MS) {
+  if (isNewVisit(previous, now)) {
     return {
       previousVisitAt: previous.lastActiveAt,
       previousSeenRunAt: previous.currentSeenRunAt,
