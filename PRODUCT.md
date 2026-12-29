@@ -12,7 +12,7 @@ An installable PWA, designed for phones first.
 
 - Static site built with Vite, plain TypeScript and vite-plugin-pwa. No UI framework.
 - Hosted on Cloudflare Pages.
-- Data is static JSON, one set per Topic. A scheduled GitHub Actions Run gathers with Horizon (a pinned dependency, not a fork), scores with our own prompts and commits its output to a `data` branch.
+- Data is static JSON, one set per Topic. A Cloudflare timer starts each Run, and GitHub Actions does the work: it gathers with Horizon (a pinned dependency, not a fork), scores with our own prompts and commits its output to a `data` branch.
 - Run cadence is set by the repo variable `RUN_EVERY_HOURS`, 8 at launch.
 - A TypeScript backend may come later. It would sit behind the same JSON layout, which is the contract the app reads.
 - AI provider is Inferway, with the model Qwen4 35B-A3B Uncensored. Its published policy says text prompts are neither logged nor used for training, as ADR 0005 requires. Groq is the fallback and needs Zero Data Retention switched on in its Data Controls settings.
