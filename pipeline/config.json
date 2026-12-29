@@ -5,7 +5,7 @@
     "base_url": "https://api.inferway.ai/v1",
     "api_key_env": "INFERWAY_API_KEY",
     "analysis_concurrency": 15,
-    "max_tokens": 1500,
+    "max_tokens": 4000,
     "extra_body": {
       "reasoning_effort": "none"
     },
@@ -16,890 +16,697 @@
   "collection": {
     "time_window_hours": 24
   },
-  "processing": {
-    "profiles_dir": "profiles",
-    "default_profile": "technology",
-    "profile_settings": {
-      "technology": {
-        "threshold": 7.0
-      },
-      "science": {
-        "threshold": 7.0
-      },
-      "business-finance": {
-        "threshold": 7.0
-      },
-      "politics-policy": {
-        "threshold": 7.0
-      },
-      "world-geopolitics": {
-        "threshold": 7.0
-      },
-      "legal-civic": {
-        "threshold": 7.0
-      },
-      "health": {
-        "threshold": 7.0
-      },
-      "environment": {
-        "threshold": 7.0
-      },
-      "sports": {
-        "threshold": 7.0
-      },
-      "culture-lifestyle": {
-        "threshold": 7.0
-      }
-    }
-  },
   "sources": {
     "hackernews": {
       "enabled": true,
       "fetch_top_stories": 30,
       "min_score": 150,
-      "category": "hn",
-      "profile": [
-        "technology",
-        "science",
-        "politics-policy",
-        "world-geopolitics"
-      ]
+      "category": "hn"
     },
     "rss": [
       {
         "name": "Courts and Tribunals Judiciary",
         "url": "https://www.judiciary.uk/feed/",
         "enabled": true,
-        "category": "courts",
-        "profile": "legal-civic"
+        "category": "courts"
       },
       {
         "name": "US DOJ press releases",
         "url": "https://www.justice.gov/news/rss?type=press_release&m=1",
         "enabled": true,
-        "category": "enforcement",
-        "profile": "legal-civic"
+        "category": "enforcement"
       },
       {
         "name": "UK Competition and Markets Authority",
         "url": "https://www.gov.uk/government/organisations/competition-and-markets-authority.atom",
         "enabled": true,
-        "category": "regulators",
-        "profile": "legal-civic"
+        "category": "regulators"
       },
       {
         "name": "UN News: Law and Crime Prevention",
         "url": "https://news.un.org/feed/subscribe/en/news/topic/law-and-crime-prevention/feed/rss.xml",
         "enabled": true,
-        "category": "legal-intl",
-        "profile": "legal-civic"
+        "category": "legal-intl"
       },
       {
         "name": "SCOTUSblog",
         "url": "https://www.scotusblog.com/feed/",
         "enabled": false,
-        "category": "courts",
-        "profile": "legal-civic"
+        "category": "courts"
       },
       {
         "name": "The Marshall Project",
         "url": "https://www.themarshallproject.org/rss/recent.rss",
         "enabled": true,
-        "category": "criminal-justice",
-        "profile": "legal-civic"
+        "category": "criminal-justice"
       },
       {
         "name": "The Guardian: Law",
         "url": "https://www.theguardian.com/law/rss",
         "enabled": false,
-        "category": "courts",
-        "profile": "legal-civic"
+        "category": "courts"
       },
       {
         "name": "Route Fifty",
         "url": "https://www.route-fifty.com/rss/all/",
         "enabled": true,
-        "category": "civic",
-        "profile": "legal-civic"
+        "category": "civic"
       },
       {
         "name": "Smart Cities Dive",
         "url": "https://www.smartcitiesdive.com/feeds/news/",
         "enabled": false,
-        "category": "infrastructure",
-        "profile": "legal-civic"
+        "category": "infrastructure"
       },
       {
         "name": "Bar and Bench",
         "url": "https://www.barandbench.com/stories.rss",
         "enabled": true,
-        "category": "legal-intl",
-        "profile": "legal-civic"
+        "category": "legal-intl"
       },
       {
         "name": "UN News: Health",
         "url": "https://news.un.org/feed/subscribe/en/news/topic/health/feed/rss.xml",
         "enabled": true,
-        "category": "public-health",
-        "profile": "health"
+        "category": "public-health"
       },
       {
         "name": "CDC Online Newsroom",
         "url": "https://tools.cdc.gov/api/v2/resources/media/132608.rss",
         "enabled": true,
-        "category": "public-health",
-        "profile": "health"
+        "category": "public-health"
       },
       {
         "name": "FDA press releases",
         "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
         "enabled": true,
-        "category": "regulators",
-        "profile": "health"
+        "category": "regulators"
       },
       {
         "name": "European Medicines Agency",
         "url": "https://www.ema.europa.eu/en/news.xml",
         "enabled": true,
-        "category": "regulators",
-        "profile": "health"
+        "category": "regulators"
       },
       {
         "name": "UK Health Security Agency",
         "url": "https://www.gov.uk/government/organisations/uk-health-security-agency.atom",
         "enabled": true,
-        "category": "public-health",
-        "profile": "health"
+        "category": "public-health"
       },
       {
         "name": "KFF Health News",
         "url": "https://kffhealthnews.org/feed/",
         "enabled": true,
-        "category": "health-policy",
-        "profile": "health"
+        "category": "health-policy"
       },
       {
         "name": "STAT",
         "url": "https://www.statnews.com/feed/",
         "enabled": false,
-        "category": "clinical",
-        "profile": "health"
+        "category": "clinical"
       },
       {
         "name": "Carbon Brief",
         "url": "https://www.carbonbrief.org/feed/",
         "enabled": true,
-        "category": "climate",
-        "profile": "environment"
+        "category": "climate"
       },
       {
         "name": "Inside Climate News",
         "url": "https://insideclimatenews.org/feed/",
         "enabled": true,
-        "category": "climate",
-        "profile": "environment"
+        "category": "climate"
       },
       {
         "name": "Canary Media",
         "url": "https://www.canarymedia.com/rss.rss",
         "enabled": true,
-        "category": "energy",
-        "profile": "environment"
+        "category": "energy"
       },
       {
         "name": "GDACS disaster alerts",
         "url": "https://www.gdacs.org/xml/rss.xml",
         "enabled": true,
-        "category": "extreme-weather",
-        "profile": "environment"
+        "category": "extreme-weather"
       },
       {
         "name": "NOAA news",
         "url": "https://www.noaa.gov/rss.xml",
         "enabled": true,
-        "category": "extreme-weather",
-        "profile": "environment"
+        "category": "extreme-weather"
       },
       {
         "name": "BBC News – Politics",
         "url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "PBS NewsHour – Politics",
         "url": "https://www.pbs.org/newshour/feeds/rss/politics",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "The Hill",
         "url": "https://thehill.com/homenews/feed/",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "Fox News – Politics",
         "url": "https://moxie.foxnews.com/google-publisher/politics.xml",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "Euractiv",
         "url": "https://www.euractiv.com/feed/",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "European Parliament – Press releases",
         "url": "https://www.europarl.europa.eu/rss/doc/press-releases/en.xml",
         "enabled": true,
-        "category": "official",
-        "profile": "politics-policy"
+        "category": "official"
       },
       {
         "name": "The White House – News",
         "url": "https://www.whitehouse.gov/news/feed/",
         "enabled": true,
-        "category": "official",
-        "profile": "politics-policy"
+        "category": "official"
       },
       {
         "name": "ABC News (Australia) – Politics",
         "url": "https://www.abc.net.au/news/feed/51120/rss.xml",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "The Hindu – National",
         "url": "https://www.thehindu.com/news/national/feeder/default.rss",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "Daily Maverick",
         "url": "https://www.dailymaverick.co.za/dmrss/",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "Buenos Aires Times",
         "url": "https://www.batimes.com.ar/feed",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "The Jerusalem Post",
         "url": "https://www.jpost.com/rss/rssfeedsfrontpage.aspx",
         "enabled": true,
-        "category": "politics",
-        "profile": "politics-policy"
+        "category": "politics"
       },
       {
         "name": "BBC News – World",
         "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "Al Jazeera English",
         "url": "https://www.aljazeera.com/xml/rss/all.xml",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "DW – World",
         "url": "https://rss.dw.com/rdf/rss-en-world",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "France 24",
         "url": "https://www.france24.com/en/rss",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "UN News",
         "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
         "enabled": true,
-        "category": "official",
-        "profile": "world-geopolitics"
+        "category": "official"
       },
       {
         "name": "The Diplomat",
         "url": "https://thediplomat.com/feed/",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "CNA – Asia",
         "url": "https://www.channelnewsasia.com/rssfeeds/8395986",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "AllAfrica",
         "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "MercoPress",
         "url": "https://en.mercopress.com/rss",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "RFE/RL",
         "url": "https://www.rferl.org/api/epiqq",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "Middle East Eye",
         "url": "https://www.middleeasteye.net/rss",
         "enabled": true,
-        "category": "world",
-        "profile": "world-geopolitics"
+        "category": "world"
       },
       {
         "name": "WTO – Latest news",
         "url": "https://www.wto.org/library/rss/latest_news_e.xml",
         "enabled": true,
-        "category": "official",
-        "profile": "world-geopolitics"
+        "category": "official"
       },
       {
         "name": "NASA news releases",
         "url": "https://www.nasa.gov/news-release/feed/",
         "enabled": true,
-        "category": "space",
-        "profile": [
-          "science",
-          "environment"
-        ]
+        "category": "space"
       },
       {
         "name": "Phys.org",
         "url": "https://phys.org/rss-feed/",
         "enabled": true,
-        "category": "research",
-        "profile": [
-          "science",
-          "environment"
-        ]
+        "category": "research"
       },
       {
         "name": "The Conversation: Science",
         "url": "https://theconversation.com/global/topics/science-74/articles.atom",
         "enabled": true,
-        "category": "research",
-        "profile": [
-          "science",
-          "health",
-          "environment"
-        ]
+        "category": "research"
       },
       {
         "name": "Science News",
         "url": "https://www.sciencenews.org/feed",
         "enabled": true,
-        "category": "research",
-        "profile": [
-          "science",
-          "health",
-          "environment"
-        ]
+        "category": "research"
       },
       {
         "name": "Universe Today",
         "url": "https://www.universetoday.com/feed/",
         "enabled": true,
-        "category": "space",
-        "profile": "science"
+        "category": "space"
       },
       {
         "name": "Knowable Magazine",
         "url": "https://knowablemagazine.org/rss",
         "enabled": true,
-        "category": "research",
-        "profile": [
-          "science",
-          "health",
-          "environment"
-        ]
+        "category": "research"
       },
       {
         "name": "Eos (AGU)",
         "url": "https://eos.org/feed",
         "enabled": true,
-        "category": "earth-science",
-        "profile": [
-          "science",
-          "environment"
-        ]
+        "category": "earth-science"
       },
       {
         "name": "arXiv astro-ph",
         "url": "https://export.arxiv.org/api/query?search_query=cat:astro-ph*&sortBy=submittedDate&sortOrder=descending&max_results=50",
         "enabled": true,
-        "category": "preprints",
-        "profile": "science"
+        "category": "preprints"
       },
       {
         "name": "The Planetary Society",
         "url": "https://www.planetary.org/rss/articles",
         "enabled": true,
-        "category": "space",
-        "profile": "science"
+        "category": "space"
       },
       {
         "name": "Nautilus",
         "url": "https://nautil.us/feed/",
         "enabled": true,
-        "category": "research",
-        "profile": "science"
+        "category": "research"
       },
       {
         "name": "Mongabay",
         "url": "https://news.mongabay.com/feed/",
         "enabled": true,
-        "category": "conservation",
-        "profile": "environment"
+        "category": "conservation"
       },
       {
         "name": "Mongabay India",
         "url": "https://india.mongabay.com/feed/",
         "enabled": true,
-        "category": "conservation",
-        "profile": "environment"
+        "category": "conservation"
       },
       {
         "name": "Yale Environment 360",
         "url": "https://e360.yale.edu/feed.xml",
         "enabled": true,
-        "category": "climate",
-        "profile": "environment"
+        "category": "climate"
       },
       {
         "name": "The Conversation: Environment (UK)",
         "url": "https://theconversation.com/uk/environment/articles.atom",
         "enabled": true,
-        "category": "climate",
-        "profile": "environment"
+        "category": "climate"
       },
       {
         "name": "Dialogue Earth",
         "url": "https://dialogue.earth/en/feed/",
         "enabled": true,
-        "category": "climate",
-        "profile": "environment"
+        "category": "climate"
       },
       {
         "name": "RenewEconomy",
         "url": "https://reneweconomy.com.au/feed/",
         "enabled": true,
-        "category": "energy",
-        "profile": "environment"
+        "category": "energy"
       },
       {
         "name": "pv magazine",
         "url": "https://www.pv-magazine.com/feed/",
         "enabled": true,
-        "category": "energy",
-        "profile": "environment"
+        "category": "energy"
       },
       {
         "name": "DeSmog",
         "url": "https://www.desmog.com/feed/",
         "enabled": true,
-        "category": "climate",
-        "profile": "environment"
+        "category": "climate"
       },
       {
         "name": "Eco-Business",
         "url": "https://www.eco-business.com/feeds/news/",
         "enabled": true,
-        "category": "climate",
-        "profile": "environment"
+        "category": "climate"
       },
       {
         "name": "UK DESNZ",
         "url": "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=department-for-energy-security-and-net-zero",
         "enabled": true,
-        "category": "energy",
-        "profile": "environment"
+        "category": "energy"
       },
       {
         "name": "UK Environment Agency",
         "url": "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=environment-agency",
         "enabled": true,
-        "category": "regulators",
-        "profile": [
-          "environment",
-          "legal-civic"
-        ]
+        "category": "regulators"
       },
       {
         "name": "US EIA Today in Energy",
         "url": "https://www.eia.gov/rss/todayinenergy.xml",
         "enabled": true,
-        "category": "energy",
-        "profile": [
-          "environment",
-          "business-finance"
-        ]
+        "category": "energy"
       },
       {
         "name": "BBC Sport",
         "url": "https://feeds.bbci.co.uk/sport/rss.xml",
         "enabled": true,
-        "category": "sport",
-        "profile": "sports"
+        "category": "sport"
       },
       {
         "name": "ESPN",
         "url": "https://www.espn.com/espn/rss/news",
         "enabled": true,
-        "category": "sport",
-        "profile": "sports"
+        "category": "sport"
       },
       {
         "name": "ESPNcricinfo",
         "url": "https://www.espncricinfo.com/rss/content/story/feeds/0.xml",
         "enabled": true,
-        "category": "cricket",
-        "profile": "sports"
+        "category": "cricket"
       },
       {
         "name": "Sportstar",
         "url": "https://sportstar.thehindu.com/feeder/default.rss",
         "enabled": true,
-        "category": "sport",
-        "profile": "sports"
+        "category": "sport"
       },
       {
         "name": "Autosport F1",
         "url": "https://www.autosport.com/rss/f1/news/",
         "enabled": true,
-        "category": "motorsport",
-        "profile": "sports"
+        "category": "motorsport"
       },
       {
         "name": "Tennis Majors",
         "url": "https://www.tennismajors.com/feed",
         "enabled": true,
-        "category": "tennis",
-        "profile": "sports"
+        "category": "tennis"
       },
       {
         "name": "Planet Rugby",
         "url": "https://www.planetrugby.com/feed",
         "enabled": true,
-        "category": "rugby",
-        "profile": "sports"
+        "category": "rugby"
       },
       {
         "name": "Cyclingnews",
         "url": "https://www.cyclingnews.com/feeds.xml",
         "enabled": true,
-        "category": "cycling",
-        "profile": "sports"
+        "category": "cycling"
       },
       {
         "name": "SCMP Sport",
         "url": "https://www.scmp.com/rss/95/feed",
         "enabled": true,
-        "category": "sport",
-        "profile": "sports"
+        "category": "sport"
       },
       {
         "name": "ABC Sport",
         "url": "https://www.abc.net.au/news/feed/2942460/rss.xml",
         "enabled": true,
-        "category": "sport",
-        "profile": "sports"
+        "category": "sport"
       },
       {
         "name": "France 24 Sport",
         "url": "https://www.france24.com/en/sport/rss",
         "enabled": true,
-        "category": "sport",
-        "profile": "sports"
+        "category": "sport"
       },
       {
         "name": "DW Sports",
         "url": "https://rss.dw.com/rdf/rss-en-sports",
         "enabled": true,
-        "category": "sport",
-        "profile": "sports"
+        "category": "sport"
       },
       {
         "name": "BBC Entertainment & Arts",
         "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
         "enabled": true,
-        "category": "culture",
-        "profile": "culture-lifestyle"
+        "category": "culture"
       },
       {
         "name": "Variety",
         "url": "https://variety.com/feed/",
         "enabled": true,
-        "category": "film-tv",
-        "profile": "culture-lifestyle"
+        "category": "film-tv"
       },
       {
         "name": "Billboard",
         "url": "https://www.billboard.com/feed/",
         "enabled": true,
-        "category": "music",
-        "profile": "culture-lifestyle"
+        "category": "music"
       },
       {
         "name": "GamesIndustry.biz",
         "url": "https://www.gamesindustry.biz/feed",
         "enabled": true,
-        "category": "gaming",
-        "profile": "culture-lifestyle"
+        "category": "gaming"
       },
       {
         "name": "VGC",
         "url": "https://www.videogameschronicle.com/feed/",
         "enabled": true,
-        "category": "gaming",
-        "profile": "culture-lifestyle"
+        "category": "gaming"
       },
       {
         "name": "Literary Hub",
         "url": "https://lithub.com/feed/",
         "enabled": true,
-        "category": "books",
-        "profile": "culture-lifestyle"
+        "category": "books"
       },
       {
         "name": "Eater",
         "url": "https://www.eater.com/rss/index.xml",
         "enabled": true,
-        "category": "food",
-        "profile": "culture-lifestyle"
+        "category": "food"
       },
       {
         "name": "Skift",
         "url": "https://skift.com/feed/",
         "enabled": true,
-        "category": "travel",
-        "profile": "culture-lifestyle"
+        "category": "travel"
       },
       {
         "name": "SCMP Lifestyle",
         "url": "https://www.scmp.com/rss/94/feed",
         "enabled": true,
-        "category": "lifestyle",
-        "profile": "culture-lifestyle"
+        "category": "lifestyle"
       },
       {
         "name": "The Hindu Entertainment",
         "url": "https://www.thehindu.com/entertainment/feeder/default.rss",
         "enabled": true,
-        "category": "film-tv",
-        "profile": "culture-lifestyle"
+        "category": "film-tv"
       },
       {
         "name": "Anime News Network",
         "url": "https://www.animenewsnetwork.com/news/rss.xml",
         "enabled": true,
-        "category": "anime",
-        "profile": "culture-lifestyle"
+        "category": "anime"
       },
       {
         "name": "TechCrunch",
         "url": "https://techcrunch.com/feed/",
         "enabled": true,
-        "category": "startups",
-        "profile": "technology"
+        "category": "startups"
       },
       {
         "name": "The Register",
         "url": "https://www.theregister.com/headlines.atom",
         "enabled": true,
-        "category": "it",
-        "profile": "technology"
+        "category": "it"
       },
       {
         "name": "IEEE Spectrum",
         "url": "https://spectrum.ieee.org/feeds/feed.rss",
         "enabled": true,
-        "category": "engineering",
-        "profile": [
-          "technology",
-          "science"
-        ]
+        "category": "engineering"
       },
       {
         "name": "MIT Technology Review",
         "url": "https://www.technologyreview.com/feed/",
         "enabled": true,
-        "category": "ai",
-        "profile": [
-          "technology",
-          "science"
-        ]
+        "category": "ai"
       },
       {
         "name": "EE Times",
         "url": "https://www.eetimes.com/feed/",
         "enabled": true,
-        "category": "semiconductors",
-        "profile": "technology"
+        "category": "semiconductors"
       },
       {
         "name": "BleepingComputer",
         "url": "https://www.bleepingcomputer.com/feed/",
         "enabled": true,
-        "category": "security",
-        "profile": "technology"
+        "category": "security"
       },
       {
         "name": "CISA Advisories",
         "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
         "enabled": true,
-        "category": "security",
-        "profile": "technology"
+        "category": "security"
       },
       {
         "name": "arXiv cs.AI",
         "url": "https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=50",
         "enabled": true,
-        "category": "research",
-        "profile": "science"
+        "category": "preprints"
       },
       {
         "name": "ScienceDaily",
         "url": "https://www.sciencedaily.com/rss/top/science.xml",
         "enabled": true,
-        "category": "research",
-        "profile": [
-          "science",
-          "health",
-          "environment"
-        ]
+        "category": "research"
       },
       {
         "name": "BBC News Technology",
         "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
         "enabled": true,
-        "category": "tech",
-        "profile": "technology"
+        "category": "tech"
       },
       {
         "name": "SCMP Technology",
         "url": "https://www.scmp.com/rss/36/feed",
         "enabled": true,
-        "category": "tech-asia",
-        "profile": "technology"
+        "category": "tech-asia"
       },
       {
         "name": "CNBC Top News",
         "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
         "enabled": true,
-        "category": "markets",
-        "profile": "business-finance"
+        "category": "markets"
       },
       {
         "name": "BBC News Business",
         "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
         "enabled": true,
-        "category": "business",
-        "profile": "business-finance"
+        "category": "business"
       },
       {
         "name": "The Guardian Business",
         "url": "https://www.theguardian.com/uk/business/rss",
         "enabled": true,
-        "category": "business",
-        "profile": "business-finance"
+        "category": "business"
       },
       {
         "name": "The Guardian Money",
         "url": "https://www.theguardian.com/uk/money/rss",
         "enabled": true,
-        "category": "personal-finance",
-        "profile": "business-finance"
+        "category": "personal-finance"
       },
       {
         "name": "Kiplinger",
         "url": "https://www.kiplinger.com/feeds/all",
         "enabled": true,
-        "category": "personal-finance",
-        "profile": "business-finance"
+        "category": "personal-finance"
       },
       {
         "name": "TechCrunch Fintech",
         "url": "https://techcrunch.com/category/fintech/feed/",
         "enabled": true,
-        "category": "fintech",
-        "profile": "business-finance"
+        "category": "fintech"
       },
       {
         "name": "Federal Reserve",
         "url": "https://www.federalreserve.gov/feeds/press_all.xml",
         "enabled": true,
-        "category": "central-banks",
-        "profile": "business-finance"
+        "category": "central-banks"
       },
       {
         "name": "ECB Press",
         "url": "https://www.ecb.europa.eu/rss/press.html",
         "enabled": true,
-        "category": "central-banks",
-        "profile": "business-finance"
+        "category": "central-banks"
       },
       {
         "name": "Bank of England",
         "url": "https://www.bankofengland.co.uk/rss/news",
         "enabled": true,
-        "category": "central-banks",
-        "profile": "business-finance"
+        "category": "central-banks"
       },
       {
         "name": "SEC Press Releases",
         "url": "https://www.sec.gov/news/pressreleases.rss",
         "enabled": true,
-        "category": "regulators",
-        "profile": "business-finance"
+        "category": "regulators"
       },
       {
         "name": "Reserve Bank of India",
         "url": "https://www.rbi.org.in/pressreleases_rss.xml",
         "enabled": true,
-        "category": "central-banks",
-        "profile": "business-finance"
+        "category": "central-banks"
       },
       {
         "name": "SCMP Business",
         "url": "https://www.scmp.com/rss/92/feed",
         "enabled": true,
-        "category": "business-asia",
-        "profile": "business-finance"
+        "category": "business-asia"
       }
     ],
     "gdelt": {
@@ -908,8 +715,7 @@
       "mode": "ArtList",
       "max_records": 75,
       "language": "english",
-      "category": "news",
-      "profile": "environment"
+      "category": "news"
     }
   }
 }

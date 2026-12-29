@@ -11,19 +11,40 @@ from itertools import zip_longest
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from src.ai.errors import AIProviderUnavailableError
 from src.ai.tokens import get_usage_snapshot
-from src.ai.utils import parse_json_response
-from src.models import profile_route_key
+from src.ai.utils import gather_ai_tasks, parse_json_response
 from src.orchestrator import HorizonOrchestrator
 from src.processing.deduplication import deduplication_url_key
-from src.processing.filtering import score_of
 from src.scrapers.base import URL_IS_FALLBACK_KEY
 from src.storage.manager import StorageManager
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    retry_if_not_exception_type,
+    stop_after_attempt,
+    wait_exponential,
+)
 
 HERE = Path(__file__).resolve().parent
 DIGEST_PROMPT = (HERE / "digest.md").read_text(encoding="utf-8")
 STORIES_PROMPT = (HERE / "stories.md").read_text(encoding="utf-8")
+NEWS_PROMPT = (HERE / "scoring.md").read_text(encoding="utf-8")
+PAPERS_PROMPT = (HERE / "research.md").read_text(encoding="utf-8")
+NEWS_TOPICS = (
+    "technology", "science", "business-finance", "politics-policy", "world-geopolitics",
+    "legal-civic", "health", "environment", "sports", "culture-lifestyle",
+)
+PAPERS_TOPIC = "research"
+# Feeds with this category in config.json carry research papers.
+PAPERS_CATEGORY = "preprints"
+GROUP_SIZE = 10
+NEWS_CHARACTERS = 400
+PAPER_CHARACTERS = 700
+PUBLISH_SCORE = 4.0
+HIGH_SCORE = 7.0
 RETENTION = timedelta(days=30)
+LOW_RETENTION = timedelta(days=7)
 
 
 def iso(moment):
@@ -59,14 +80,22 @@ def source_name(item):
     return item.metadata.get("feed_name") or "Hacker News"
 
 
-def export(item, run_at):
+def is_paper(item):
+    return item.metadata.get("category") == PAPERS_CATEGORY
+
+
+def prompt_text(item):
+    return (item.content or "")[:PAPER_CHARACTERS if is_paper(item) else NEWS_CHARACTERS]
+
+
+def export(item, rating, run_at):
     url = str(item.url)
     return {
         "id": item_id(url_hash(item)),
-        "topic": item.processing.classification.profile,
+        "topic": rating["topic"],
         "title": item.title,
-        "summary": item.processing.analysis.summary,
-        "score": item.processing.analysis.score,
+        "summary": rating["summary"],
+        "score": rating["score"],
         "source": {
             "name": source_name(item),
             "domain": urlsplit(url).hostname.removeprefix("www."),
@@ -79,6 +108,78 @@ def export(item, run_at):
 
 def newest_first(items):
     return sorted(items, key=lambda i: (i["runAt"], i["score"]), reverse=True)
+
+
+# The same retries Horizon gives its own scoring calls.
+@retry(
+    retry=retry_if_exception_type(Exception)
+    & retry_if_not_exception_type(AIProviderUnavailableError),
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(min=2, max=10),
+    reraise=True,
+)
+async def score_group(client, items):
+    papers = is_paper(items[0])
+    group = [
+        {"n": n}
+        | ({} if papers else {"source": source_name(i)})
+        | {"title": i.title, "text": prompt_text(i)}
+        for n, i in enumerate(items)
+    ]
+    answer = parse_json_response(
+        await client.complete(
+            system=PAPERS_PROMPT if papers else NEWS_PROMPT,
+            user=json.dumps(group, ensure_ascii=False),
+        )
+    )
+    entries = answer.get("items") if answer else None
+    if not isinstance(entries, list):
+        raise ValueError("no list of items in the AI response")
+    ratings = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        n, score, summary = entry.get("n"), entry.get("score"), entry.get("summary")
+        topic = PAPERS_TOPIC if papers else entry.get("topic")
+        # JSON can carry lone surrogates, which cannot be written as UTF-8.
+        text = isinstance(summary, str) and summary.encode(errors="ignore").decode().strip()
+        if (
+            type(n) is int and 0 <= n < len(items) and n not in ratings
+            and type(score) in (int, float) and 0 <= score <= 10
+            and text
+            and (papers or topic in NEWS_TOPICS)
+        ):
+            ratings[n] = {"topic": topic, "score": score, "summary": text}
+    if not ratings:
+        raise ValueError("no valid entry in the AI response")
+    return ratings
+
+
+async def score_items(client, items, concurrency):
+    semaphore = asyncio.Semaphore(concurrency)
+    ratings = {}
+
+    async def score(group):
+        async with semaphore:
+            try:
+                scored = await score_group(client, group)
+            except AIProviderUnavailableError:
+                raise
+            except Exception as exc:
+                print(f"Scoring failed for {len(group)} Items: {exc!r}", file=sys.stderr)
+                return
+        ratings.update((url_hash(group[n]), rating) for n, rating in scored.items())
+
+    # The AI scores Items against the rest of their group, so mix the feeds.
+    mixed = spread(items)
+    news = [i for i in mixed if not is_paper(i)]
+    papers = [i for i in mixed if is_paper(i)]
+    await gather_ai_tasks(
+        score(kind[start:start + GROUP_SIZE])
+        for kind in (news, papers)
+        for start in range(0, len(kind), GROUP_SIZE)
+    )
+    return ratings
 
 
 async def cap_stories(client, items):
@@ -121,11 +222,11 @@ async def write_digest(client, items):
     return text.strip()
 
 
-def spread(items, limit):
-    routes = {}
+def spread(items, limit=None):
+    feeds = {}
     for item in sorted(items, key=lambda i: i.published_at, reverse=True):
-        routes.setdefault(profile_route_key(item.profile), []).append(item)
-    return [i for turn in zip_longest(*routes.values()) for i in turn if i][:limit]
+        feeds.setdefault(source_name(item), []).append(item)
+    return [i for turn in zip_longest(*feeds.values()) for i in turn if i][:limit]
 
 
 def print_counts(report, merged, linked, unseen, new):
@@ -134,32 +235,30 @@ def print_counts(report, merged, linked, unseen, new):
     print(f"with their own link: {len(linked)}")
     print(f"after seen filter: {unseen}")
     print(f"to score: {len(new)}")
-    print(f"content characters: {sum(min(len(i.content or ''), 1000) for i in new)}")
-    profiles = (
-        ",".join(i.profile) if isinstance(i.profile, list) else i.profile or "auto" for i in new
-    )
-    for title, counts in (
-        ("per feed", Counter(source_name(i) for i in new)),
-        ("per requested profile", Counter(profiles)),
-    ):
-        print(f"{title}:")
-        for name, count in counts.most_common():
-            print(f"  {count:5} {name}")
+    print(f"papers: {sum(is_paper(i) for i in new)}")
+    print(f"content characters: {sum(len(prompt_text(i)) for i in new)}")
+    print("per feed:")
+    for name, count in Counter(source_name(i) for i in new).most_common():
+        print(f"  {count:5} {name}")
 
 
 async def run(orchestrator, data, now, cadence, fetch_only=False, limit=None):
     slot = now.replace(hour=now.hour // cadence * cadence, minute=0, second=0, microsecond=0)
     run_at = iso(slot)
     cutoff = iso(now - RETENTION)
+    low_cutoff = iso(now - LOW_RETENTION)
 
     seen_path = data / "state" / "seen.json"
     seen = {key: at for key, at in load(seen_path, {}).items() if at >= cutoff}
     topics = {}
-    for profile in orchestrator.profiles.profiles:
-        stored = load(data / "topics" / f"{profile.id}.json", {"items": [], "digests": []})
-        topics[profile.id] = {
-            "topic": profile.id,
-            "items": [i for i in stored["items"] if i["runAt"] >= cutoff],
+    for topic_id in (*NEWS_TOPICS, PAPERS_TOPIC):
+        stored = load(data / "topics" / f"{topic_id}.json", {"items": [], "digests": []})
+        topics[topic_id] = {
+            "topic": topic_id,
+            "items": [
+                i for i in stored["items"]
+                if i["runAt"] >= (cutoff if i["score"] >= HIGH_SCORE else low_cutoff)
+            ],
             "digests": [d for d in stored["digests"] if d["runAt"] >= cutoff],
         }
 
@@ -172,14 +271,14 @@ async def run(orchestrator, data, now, cadence, fetch_only=False, limit=None):
     linked = [i for i in merged if not i.metadata.get(URL_IS_FALLBACK_KEY)]
     # A Run that died before writing seen.json may still have published Items.
     published = {i["id"] for topic in topics.values() for i in topic["items"]}
-    new = {}
+    new = []
     for item in linked:
         key = url_hash(item)
-        if key not in seen and item_id(key) not in published:
-            # Horizon keeps one copy of a URL per requested profile; an Item has one Topic.
-            new.setdefault(key, item)
+        if item_id(key) in published:
+            seen.setdefault(key, iso(now))
+        elif key not in seen:
+            new.append(item)
     unseen = len(new)
-    new = list(new.values())
     if limit:
         new = spread(new, limit)
         print(f"left out by --limit: {unseen - len(new)}")
@@ -190,15 +289,18 @@ async def run(orchestrator, data, now, cadence, fetch_only=False, limit=None):
 
     changed = set()
     if new:
-        analyzed = await orchestrator.analyze_items(new)
-        scored = [i for i in analyzed if score_of(i) >= 0]
-        seen.update((url_hash(i), iso(now)) for i in scored)
-        # Horizon's topic dedup merges only near-identical Items; cap_stories replaces it.
-        selected = await orchestrator.select_digest_items(scored, topic_dedup=False)
+        ratings = await score_items(
+            orchestrator.ai_client, new, orchestrator.config.ai.analysis_concurrency
+        )
+        print(f"not scored, left for the next Run: {len(new) - len(ratings)}")
+        if not ratings:
+            raise RuntimeError(f"AI scoring failed for all {len(new)} Items")
+        seen.update((key, iso(now)) for key in ratings)
         entries = {}
-        for item in selected.items:
-            entry = export(item, run_at)
-            entries.setdefault(entry["topic"], []).append(entry)
+        for item in new:
+            rating = ratings.get(url_hash(item))
+            if rating and rating["score"] >= PUBLISH_SCORE:
+                entries.setdefault(rating["topic"], []).append(export(item, rating, run_at))
         for topic_id, items in entries.items():
             if len(items) >= 2:
                 try:
@@ -206,11 +308,14 @@ async def run(orchestrator, data, now, cadence, fetch_only=False, limit=None):
                 except Exception as exc:
                     print(f"Stories failed for {topic_id}: {exc!r}", file=sys.stderr)
             topics[topic_id]["items"].extend(items)
-            changed.add(topic_id)
+            if any(i["score"] >= HIGH_SCORE for i in items):
+                changed.add(topic_id)
 
     for topic_id, topic in topics.items():
         topic["items"] = newest_first(topic["items"])
-        current = [i for i in topic["items"] if i["runAt"] == run_at]
+        current = [
+            i for i in topic["items"] if i["runAt"] == run_at and i["score"] >= HIGH_SCORE
+        ]
         others = [d for d in topic["digests"] if d["runAt"] != run_at]
         has_digest = len(others) < len(topic["digests"])
         if len(current) >= 2 and (topic_id in changed or not has_digest):
