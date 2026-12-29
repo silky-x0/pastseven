@@ -96,7 +96,16 @@ async def cap_stories(client, items):
         ranked = sorted(members, key=lambda n: (-items[n]["score"], n))
         names = [items[n]["source"]["name"] for n in ranked]
         second = next((n for n, name in zip(ranked, names) if name != names[0]), None)
-        dropped |= members - {*ranked[:1], second}
+        kept = {*ranked[:1], second}
+        dropped |= members - kept
+        kept_titles = " | ".join(items[n]["title"] for n in ranked if n in kept)
+        for i in (items[n] for n in ranked if n not in kept):
+            line = (
+                f"cut from {i['topic']}: {i['score']} {i['source']['name']}: {i['title']}"
+                f" (kept: {kept_titles})"
+            )
+            # GitHub Actions runs "::" commands at a line start and "##[" commands anywhere.
+            print(" ".join(line.split()).replace("##[", "# ["))
     return [i for n, i in enumerate(items) if n not in dropped]
 
 

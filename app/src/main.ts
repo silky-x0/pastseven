@@ -92,6 +92,7 @@ let lastModel: TodayModel | null = null;
 let tickTimer: number | null = null;
 let fetchSeq = 0;
 let pendingRouteFocus = false;
+let suppressChipFocusScroll = false;
 
 function followedSet(): Set<TopicId> {
   return new Set(followed);
@@ -140,13 +141,82 @@ function restoreFocusKey(key: string | null): void {
   if (target) target.focus({ preventScroll: true });
 }
 
+function updateChipsFade(): void {
+  const chips = document.getElementById('chips');
+  const wrap = chips?.closest('.chips-wrap');
+  if (!chips || !wrap) return;
+  const maxScroll = chips.scrollWidth - chips.clientWidth;
+  wrap.classList.toggle('has-scroll-left', chips.scrollLeft > 1);
+  wrap.classList.toggle('has-scroll-right', maxScroll > 1 && chips.scrollLeft < maxScroll - 1);
+}
+
+function bindChipsScroll(): void {
+  const chips = document.getElementById('chips');
+  if (!chips) return;
+  chips.addEventListener('scroll', updateChipsFade, { passive: true });
+  chips.addEventListener('focusin', (event) => {
+    if (suppressChipFocusScroll || phoneMQ.matches) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const chip = target.closest('.chip');
+    if (chip instanceof HTMLElement) {
+      chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  });
+  updateChipsFade();
+}
+
+function syncShowAllButtons(fSet: ReadonlySet<TopicId>): void {
+  const allNow = fSet.size === TOPICS.length;
+  const chips = document.getElementById('chips');
+  if (chips) {
+    const existingReset = chips.querySelector('.chip.reset');
+    if (allNow && existingReset) existingReset.remove();
+    if (!allNow && !existingReset) {
+      const reset = document.createElement('button');
+      reset.className = 'chip reset';
+      reset.type = 'button';
+      reset.dataset.followAll = '';
+      reset.dataset.focusKey = 'follow-all';
+      reset.textContent = 'Show all';
+      chips.prepend(reset);
+    }
+  }
+  const headRight = document.getElementById('filter-head-right');
+  if (headRight) {
+    const existingHeadReset = headRight.querySelector('.filter-reset');
+    if (allNow && existingHeadReset) existingHeadReset.remove();
+    if (!allNow && !existingHeadReset) {
+      const reset = document.createElement('button');
+      reset.className = 'filter-reset';
+      reset.type = 'button';
+      reset.dataset.followAll = '';
+      reset.dataset.focusKey = 'follow-all-head';
+      reset.textContent = 'Show all';
+      headRight.prepend(reset);
+    }
+  }
+}
+
 function rerenderPreservingView(update: () => void): void {
   const sx = window.scrollX;
   const sy = window.scrollY;
+  const chipsBefore = document.getElementById('chips');
+  const chipsScrollLeft = chipsBefore ? chipsBefore.scrollLeft : 0;
   const focusKey = captureFocusKey();
   update();
   window.scrollTo(sx, sy);
-  restoreFocusKey(focusKey);
+  const chipsAfter = document.getElementById('chips');
+  if (chipsAfter) {
+    chipsAfter.scrollLeft = chipsScrollLeft;
+    updateChipsFade();
+  }
+  suppressChipFocusScroll = true;
+  try {
+    restoreFocusKey(focusKey);
+  } finally {
+    suppressChipFocusScroll = false;
+  }
 }
 
 function parseRoute(): Route {
@@ -240,6 +310,7 @@ function render(focusHeading: boolean): void {
           offline: todayEntry.offline,
         }),
       );
+      bindChipsScroll();
     } else if (todayFailed) {
       viewEl.appendChild(renderErrorView('Today', false));
     } else {
@@ -521,25 +592,12 @@ document.addEventListener('click', (event) => {
     toggleFollow(topic.id);
     const fSet = followedSet();
     btn.setAttribute('aria-pressed', String(fSet.has(topic.id)));
-    const chips = document.getElementById('chips');
-    if (chips) {
-      const allNow = fSet.size === TOPICS.length;
-      const existingReset = chips.querySelector('.chip.reset');
-      if (allNow && existingReset) existingReset.remove();
-      if (!allNow && !existingReset) {
-        const reset = document.createElement('button');
-        reset.className = 'chip reset';
-        reset.type = 'button';
-        reset.dataset.followAll = '';
-        reset.dataset.focusKey = 'follow-all';
-        reset.textContent = 'Show all';
-        chips.prepend(reset);
-      }
-    }
+    syncShowAllButtons(fSet);
     const fCount = document.getElementById('filter-count');
     if (fCount) fCount.textContent = `${fSet.size} of ${TOPICS.length}`;
     const fSum = document.getElementById('filter-toggle-summary');
     if (fSum) fSum.textContent = `${fSet.size} of ${TOPICS.length} Topics`;
+    updateChipsFade();
     refreshHomeBandsOnly();
   } else if (btn.hasAttribute('data-filter-toggle')) {
     topicsOpen = !topicsOpen;
@@ -550,17 +608,20 @@ document.addEventListener('click', (event) => {
   } else if (btn.hasAttribute('data-follow-all')) {
     followed = TOPICS.map((t) => t.id);
     saveFollowed(followed);
+    const fSet = followedSet();
     const chips = document.getElementById('chips');
-    if (chips) chips.replaceChildren(renderChips(followedSet()));
+    if (chips) chips.replaceChildren(renderChips(fSet));
+    syncShowAllButtons(fSet);
     const fCount = document.getElementById('filter-count');
     if (fCount) fCount.textContent = `${followed.length} of ${TOPICS.length}`;
     const fSum = document.getElementById('filter-toggle-summary');
     if (fSum) fSum.textContent = `${followed.length} of ${TOPICS.length} Topics`;
+    updateChipsFade();
     refreshHomeBandsOnly();
     const nextFocus =
       phoneMQ.matches && !topicsOpen
         ? document.querySelector<HTMLElement>('[data-filter-toggle]')
-        : document.querySelector<HTMLElement>('.chip');
+        : document.querySelector<HTMLElement>('.chip[data-topic]');
     nextFocus?.focus();
   } else if (btn.dataset.follow) {
     const topic = TOPIC_MAP.get(btn.dataset.follow);
@@ -612,6 +673,8 @@ darkMQ.addEventListener('change', () => {
   saveTheme(null);
   applyTheme();
 });
+
+window.addEventListener('resize', updateChipsFade, { passive: true });
 
 desktopMQ.addEventListener('change', () => {
   if (parseRoute().name === 'home' && todayEntry) {

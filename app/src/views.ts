@@ -440,14 +440,18 @@ export function renderDayStrip(
   return wrap;
 }
 
+function createShowAllButton(className: string, focusKey: string): HTMLButtonElement {
+  const reset = el('button', className, 'Show all');
+  reset.type = 'button';
+  reset.dataset.followAll = '';
+  reset.dataset.focusKey = focusKey;
+  return reset;
+}
+
 export function renderChips(followedIds: ReadonlySet<TopicId>): DocumentFragment {
   const frag = document.createDocumentFragment();
   if (followedIds.size < TOPICS.length) {
-    const reset = el('button', 'chip reset', 'Show all');
-    reset.type = 'button';
-    reset.dataset.followAll = '';
-    reset.dataset.focusKey = 'follow-all';
-    frag.appendChild(reset);
+    frag.appendChild(createShowAllButton('chip reset', 'follow-all'));
   }
   for (const topic of TOPICS) {
     const btn = el('button', 'chip');
@@ -617,10 +621,16 @@ export function renderHomeView(
   const fHead = el('div', 'filter-head');
   const fTitle = el('h2', undefined, 'Followed Topics');
   fTitle.id = 'filter-h';
+  const fHeadRight = el('div', 'filter-head-right');
+  fHeadRight.id = 'filter-head-right';
+  if (opts.followedIds.size < TOPICS.length) {
+    fHeadRight.appendChild(createShowAllButton('filter-reset', 'follow-all-head'));
+  }
   const fCount = el('p', 'num', countText);
   fCount.id = 'filter-count';
+  fHeadRight.appendChild(fCount);
   fHead.appendChild(fTitle);
-  fHead.appendChild(fCount);
+  fHead.appendChild(fHeadRight);
   filter.appendChild(fHead);
 
   const fToggle = el('button', 'filter-toggle');
@@ -642,7 +652,7 @@ export function renderHomeView(
   filter.appendChild(fToggle);
 
   const fCollapse = el('div', 'filter-collapse');
-  const fInner = el('div');
+  const fInner = el('div', 'chips-wrap');
   const chips = el('div', 'chips');
   chips.id = 'chips';
   chips.appendChild(renderChips(opts.followedIds));

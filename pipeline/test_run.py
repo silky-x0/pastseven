@@ -196,6 +196,19 @@ def test_items_dropped_from_a_story_do_not_come_back(pipeline):
     assert sorted(pipeline.ai.scored) == ["a", "b"] and pipeline.titles() == ["a"]
 
 
+def test_items_cut_from_a_story_are_printed_on_one_line(pipeline, capsys):
+    pipeline.ai.scores = {"a": 9, "b": 8, "c": 7.5, "d": 7}
+    pipeline.ai.stories_reply = '{"stories": [[0, 1, 2]]}'
+    a, b, c, d = from_sources("X", "Y", "Z\n::error::z", "X")
+    c.title = "c\n::error::x\r\n##[error]y"
+    pipeline.run(a, b, c, d)
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if "error" in line] == [
+        "cut from science: 7.5 Z ::error::z: c ::error::x # [error]y (kept: a | b)"
+    ]
+    assert pipeline.titles() == ["a", "b", "d"]
+
+
 def test_stories_replace_the_dedup_call_of_horizon(pipeline):
     pipeline.run(news("a"), news("b"), news("c", profile="sports"))
     assert pipeline.ai.stories == [
